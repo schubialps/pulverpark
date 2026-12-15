@@ -1,63 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2f8a"/><stop offset=".5" stop-color="#2f86e0"/><stop offset=".85" stop-color="#ffb866"/><stop offset="1" stop-color="#ffe3b0"/></linearGradient>
-<radialGradient id="sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".25" stop-color="#fff6d0" stop-opacity=".95"/><stop offset=".6" stop-color="#ffd890" stop-opacity=".35"/><stop offset="1" stop-color="#ffd890" stop-opacity="0"/></radialGradient>
-<linearGradient id="mt1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset=".5" stop-color="#9cc4ea"/><stop offset="1" stop-color="#4a78b8"/></linearGradient>
-<linearGradient id="mt2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6fa"/><stop offset="1" stop-color="#6d9bd2"/></linearGradient>
-<linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9fc3ea"/></linearGradient>
-<linearGradient id="blk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a414d"/><stop offset=".45" stop-color="#14171c"/><stop offset="1" stop-color="#050608"/></linearGradient>
-<linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#cdeaff"/><stop offset="1" stop-color="#7cc0f5"/></linearGradient>
-<linearGradient id="ski1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffc233"/></linearGradient>
-<linearGradient id="ski2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#19c3e6"/><stop offset="1" stop-color="#2f7cf0"/></linearGradient>
-<radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".65" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#001540" stop-opacity=".4"/></radialGradient>
-<filter id="bl"><feGaussianBlur stdDeviation="3"/></filter>
-<filter id="bl2"><feGaussianBlur stdDeviation="9"/></filter>
-</defs>
-<rect width="512" height="512" fill="url(#sky)"/>
-<circle cx="340" cy="190" r="230" fill="url(#sun)"/>
-<g stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"><path d="M340 -10V60M340 320V400M130 190H200M480 190H512" opacity=".0"/></g>
-<!-- Berge -->
-<path d="M-10 360 L90 250 L140 300 L200 215 L290 340 L330 290 L400 230 L470 300 L522 260 V420 H-10Z" fill="url(#mt2)"/>
-<path d="M200 215 L160 268 L190 262 L205 290 L230 262Z M400 230 L368 272 L396 268 L412 292 L432 262Z M90 250 L60 285 L88 280 L104 302 L122 272Z" fill="#fff" opacity=".9"/>
-<path d="M-10 410 L60 330 L120 380 L190 310 L250 390 L330 330 L400 400 L470 340 L522 390 V470 H-10Z" fill="url(#mt1)"/>
-<!-- Schneefeld + Kicker -->
-<path d="M-10 440 C80 425 150 440 210 462 L330 512 H-10Z" fill="url(#snow)"/>
-<path d="M-10 455 C60 450 120 458 170 478 L190 512 H-10Z" fill="#fff"/>
-<path d="M190 512 L520 440 V512Z" fill="url(#snow)"/>
-<path d="M210 462 C250 468 300 490 330 512" fill="none" stroke="#fff" stroke-width="5" opacity=".9"/>
-<path d="M-10 440 C80 425 150 440 210 462" fill="none" stroke="#fff" stroke-width="4"/>
-<!-- Schneespray -->
-<g fill="#fff"><circle cx="150" cy="400" r="9" opacity=".9"/><circle cx="118" cy="372" r="6" opacity=".8"/><circle cx="175" cy="430" r="12" opacity=".85"/><circle cx="96" cy="410" r="5" opacity=".7"/><circle cx="410" cy="120" r="5" opacity=".8"/><circle cx="440" cy="260" r="7" opacity=".8"/><circle cx="90" cy="150" r="6" opacity=".7"/><circle cx="55" cy="230" r="4" opacity=".7"/><circle cx="455" cy="170" r="4" opacity=".8"/><circle cx="130" cy="95" r="4" opacity=".7"/><circle cx="395" cy="410" r="8" opacity=".8"/><circle cx="430" cy="380" r="5" opacity=".7"/></g>
-<g fill="#fff" opacity=".8"><circle cx="190" cy="395" r="16" filter="url(#bl)"/><circle cx="230" cy="415" r="20" filter="url(#bl)"/><circle cx="150" cy="440" r="22" filter="url(#bl)"/></g>
-<!-- Skier-Schatten -->
-<ellipse cx="300" cy="470" rx="90" ry="12" fill="#2b5a99" opacity=".35" filter="url(#bl)"/>
-<!-- Skier -->
-<g transform="translate(250 255) scale(1.12) translate(-256 -262) rotate(-18 256 260)">
-<!-- hinterer Ski (blau) -->
-<g transform="rotate(14 256 378)"><rect x="95" y="368" width="330" height="20" rx="10" fill="url(#ski2)"/><path d="M425 378 q30 -4 40 -22 q-4 30 -40 32z" fill="#2f7cf0"/><rect x="100" y="370" width="320" height="5" rx="2.5" fill="#fff" opacity=".6"/><rect x="235" y="364" width="44" height="8" rx="3" fill="#111"/></g>
-<!-- Beine -->
-<path d="M268 270 C300 300 318 330 300 372 L270 366 C282 336 262 316 236 296Z" fill="url(#blk)"/>
-<path d="M232 280 C236 320 220 350 228 374 L258 372 C262 340 280 316 276 276Z" fill="#0c0e12"/>
-<path d="M300 372 l-6 14 h-34 l4 -16z" fill="#222831"/>
-<!-- vorderer Ski (orange) -->
-<g transform="rotate(-12 256 378)"><rect x="90" y="368" width="340" height="20" rx="10" fill="url(#ski1)"/><path d="M430 378 q30 -4 40 -22 q-4 30 -40 32z" fill="#ffb02e"/><rect x="95" y="370" width="330" height="5" rx="2.5" fill="#fff" opacity=".65"/><rect x="232" y="364" width="46" height="8" rx="3" fill="#111"/></g>
-<!-- Torso -->
-<path d="M214 150 C250 130 306 140 322 182 C334 222 316 262 286 290 L226 292 C208 258 200 196 214 150Z" fill="url(#blk)"/>
-<path d="M318 190 C326 224 312 258 286 290 L296 292 C328 262 340 222 326 186Z" fill="#6f7a8c" opacity=".85"/>
-<path d="M216 158 C240 140 284 140 306 154" fill="none" stroke="#8795ab" stroke-width="3" opacity=".7"/>
-<!-- Arme -->
-<path d="M222 168 C190 150 160 130 142 96 L166 84 C186 116 214 134 246 148Z" fill="url(#blk)"/>
-<circle cx="150" cy="88" r="15" fill="#111"/>
-<path d="M300 182 C336 214 346 256 332 322 L304 316 C312 268 304 240 280 214Z" fill="#0d0f13"/>
-<path d="M300 182 C336 214 346 256 332 322" fill="none" stroke="#7f8ca2" stroke-width="2.5" opacity=".7"/>
-<circle cx="322" cy="328" r="15" fill="#111"/>
-<!-- Helm -->
-<circle cx="262" cy="106" r="46" fill="#14171c"/>
-<path d="M222 96 C228 66 262 52 290 62 C262 62 238 78 232 104Z" fill="#7d8aa0" opacity=".9"/>
-<rect x="224" y="94" width="76" height="36" rx="17" fill="#f2f6fb"/>
-<rect x="230" y="99" width="64" height="26" rx="12" fill="url(#lens)"/>
-<path d="M236 104 q22 -8 44 -2" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/>
-<circle cx="297" cy="112" r="3" fill="#fff"/>
-</g>
-<rect width="512" height="512" fill="url(#vig)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#fff"/>
+<path d="M22 512C22 430 70 392 160 372L352 372C442 392 490 430 490 512Z" fill="#000"/>
+<path d="M256 52C160 52 104 128 104 226C104 300 140 352 190 378L322 378C372 352 408 300 408 226C408 128 352 52 256 52Z" fill="#000"/>
+<path d="M256 96C190 96 146 150 146 226C146 296 188 346 256 346C324 346 366 296 366 226C366 150 322 96 256 96Z" fill="none" stroke="#fff" stroke-width="7"/>
+<path d="M170 292Q256 340 342 292" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+<path d="M168 384Q256 440 344 384" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+<rect x="126" y="176" width="260" height="102" rx="48" fill="#fff"/>
+<rect x="136" y="186" width="240" height="82" rx="40" fill="#000"/>
+<clipPath id="l"><rect x="150" y="198" width="212" height="58" rx="29"/></clipPath>
+<rect x="150" y="198" width="212" height="58" rx="29" fill="#f4f4f4"/>
+<g clip-path="url(#l)" fill="#b8b8b8"><path d="M205 190L240 190L205 266L170 266Z"/><path d="M262 190L282 190L247 266L227 266Z"/></g></svg>

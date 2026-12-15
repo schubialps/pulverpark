@@ -10,12 +10,13 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=2">
 <meta name="theme-color" content="#2a66ad">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Pulverpark">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#9fd3f2;overscroll-behavior:none;touch-action:none;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
@@ -228,9 +229,9 @@ const tHash = i => { const q = Math.sin(i * 127.1 + 311.7 + TO * .37) * 43758.54
 const fade5 = t => t * t * t * (t * (t * 6 - 15) + 10), fade5d = t => 30 * t * t * (1 - t) * (1 - t);
 function vn1(x, s) { const i = Math.floor(x), a = tHash(i + s); return a + (tHash(i + 1 + s) - a) * fade5(x - i); } // smooth 1D value noise 0..1
 function vn1d(x, s) { const i = Math.floor(x), a = tHash(i + s); return (tHash(i + 1 + s) - a) * fade5d(x - i); } // its derivative
-const hillY = p => 1.56 * Math.sin(p / 52 + TO) + .65 * Math.sin(p / 23 + 1 + TO * 1.7);
-const hillD = p => (1.56 / 52) * Math.cos(p / 52 + TO) + (.65 / 23) * Math.cos(p / 23 + 1 + TO * 1.7);
-const TN1 = 3.3, TL1 = 210, TN2 = 1.1, TL2 = 74; // noise octaves: half-range (m) and lattice spacing (m)
+const hillY = p => 1.0 * Math.sin(p / 52 + TO) + .4 * Math.sin(p / 23 + 1 + TO * 1.7); // gentler undulation: the slope never gets flat (min gradient ~0.2 = 11 deg)
+const hillD = p => (1.0 / 52) * Math.cos(p / 52 + TO) + (.4 / 23) * Math.cos(p / 23 + 1 + TO * 1.7);
+const TN1 = 2.2, TL1 = 210, TN2 = 0.7, TL2 = 74; // noise octaves: half-range (m) and lattice spacing (m)
 const tnRamp = p => sm((p - 30) / 150), tnRampD = p => { const u = (p - 30) / 150; return u <= 0 || u >= 1 ? 0 : 6 * u * (1 - u) / 150; }; // calm start area
 const tnY = p => tnRamp(p) * (TN1 * 2 * (vn1(p / TL1, 11) - .5) + TN2 * 2 * (vn1(p / TL2, 29) - .5));
 const tnD = p => tnRampD(p) * (TN1 * 2 * (vn1(p / TL1, 11) - .5) + TN2 * 2 * (vn1(p / TL2, 29) - .5)) + tnRamp(p) * (TN1 * 2 * vn1d(p / TL1, 11) / TL1 + TN2 * 2 * vn1d(p / TL2, 29) / TL2);
@@ -247,8 +248,8 @@ const WA = 2300, WB = 2540, WE = WB + 330; // WE: the town ends here -> valley s
 let WORLD = false, WT = null; // WT: height table of the transition (integrated from the blended gradient, Hermite-interpolated => C1, baseY' = -gAt)
 const WSTEP = .5;
 const cityS = p => CITYP ? 1 : WORLD ? sm((p - WA) / (WB - WA)) : 0;
-const mG = p => 0.33 + 0.09 * Math.sin((p + TO) / 110) - hillD(p) - tnD(p) - modD(p);
-const mY = p => -(0.33 * p + 9.9 * (1 - Math.cos((p + TO) / 110))) + hillY(p) + tnY(p) + modY(p);
+const mG = p => 0.35 + 0.06 * Math.sin((p + TO) / 110) - hillD(p) - tnD(p) - modD(p);
+const mY = p => -(0.35 * p + 6.6 * (1 - Math.cos((p + TO) / 110))) + hillY(p) + tnY(p) + modY(p);
 const gB = p => { const s = sm((p - WA) / (WB - WA)); return mG(p) * (1 - s) + cityG(p - WA) * s; };
 function buildWT() {
   const n = Math.round((WB - WA) / WSTEP), y = new Float64Array(n + 1), g = new Float64Array(n + 1); let yy = mY(WA);
@@ -263,7 +264,7 @@ const gAt = p => CITYP ? cityG(p) : !WORLD || p <= WA ? mG(p) : p >= WB ? cityG(
 const baseY = p => CITYP ? cityY(p) : !WORLD || p <= WA ? mY(p) : p >= WB ? WT.yB + cityY(p - WA) - cityY(WB - WA) : worldY(p);
 // winding centre line: world X offset as a function of distance p; local x is measured sideways from it
 const mCx = p => sm(p / 160) * (18 * Math.sin((p + TO) / 110) + 7 * Math.sin((p + TO) / 47 + 2) + 5 * Math.sin(p / 191 + TO * .3));
-const cxF = p => CITYP ? 0 : WORLD && p > WA ? (p >= WB ? 0 : mCx(p) * (1 - sm((p - WA) / (WB - WA)))) : mCx(p);
+const cxF = p => CITYP ? 0 : WORLD && p > WA ? (p >= WB ? 0 : mCx(p) * (1 - sm((p - WA) / (WB - WA)))) : p > VEPLAN - 330 ? mCx(p) * (1 - sm((p - VEPLAN + 330) / 230)) : mCx(p); // Phase 15: the courses run straight into the end plaza (station + funnel are built in straight coordinates)
 const cxD = p => (cxF(p + 0.6) - cxF(p - 0.6)) / 1.2;
 const yawAt = p => -Math.atan(cxD(p));
 const _w = { x: 0, z: 0 };
@@ -717,19 +718,19 @@ function skiTex() { // top-sheet graphic: v=0 is the tip (canvas bottom), v=1 th
 }
 const matSki = new THREE.MeshStandardMaterial({ vertexColors: true, map: skiTex(), roughness: .28, metalness: .1, envMapIntensity: .9 });
 const skiG = skiGeo();
-const CJ = 0xc42b30, CJ2 = 0xf1f3f5, CP = 0x25324d, CG = 0x15171b, CB = 0x1b1d22, CS = 0xd9a07c, CH = 0x14161b;
+const CJ = 0x22252b, CJ2 = 0x363a42, CP = 0x2b2e35, CG = 0x15171b, CB = 0x1b1d22, CS = 0xd9a07c, CH = 0x14161b; // black freeski outfit (CJ jacket, CP baggy pants)
 const skier = new THREE.Group(); skier.rotation.order = 'YXZ';
 const rig = new THREE.Group(); rig.rotation.order = 'YXZ'; skier.add(rig);
-part(rig, matFab, at(sph(.15, 16, 10), 0, 0, 0, 1.1, .75, .85), CP, { amp: .008, fq: 18 });
+part(rig, matFab, at(sph(.17, 16, 10), 0, 0, 0, 1.15, .75, .9), CP, { amp: .01, fq: 18 });
 function makeLeg(sx) {
-  const hip = new THREE.Group(); hip.position.set(sx * .095, -.02, 0); rig.add(hip);
-  part(hip, matFab, at(cyl(.112, .085, .44, 14, 4), 0, -.22, 0), CP, { amp: .014, fq: 16, sd: sx });
+  const hip = new THREE.Group(); hip.position.set(sx * .105, -.02, 0); rig.add(hip);
+  part(hip, matFab, at(cyl(.14, .115, .44, 16, 4), 0, -.22, 0), CP, { amp: .02, fq: 16, sd: sx });
   const knee = new THREE.Group(); knee.position.y = -.43; hip.add(knee);
-  part(knee, matFab, at(sph(.088, 10, 8), 0, 0, -.012), CP, { amp: .008 });
-  part(knee, matFab, at(cyl(.084, .08, .43, 12, 4), 0, -.215, 0), CP, { amp: .013, fq: 20, sd: 2 + sx });
+  part(knee, matFab, at(sph(.115, 12, 9), 0, 0, -.012), CP, { amp: .008 });
+  part(knee, matFab, at(cyl(.112, .108, .43, 14, 4), 0, -.215, 0), CP, { amp: .02, fq: 20, sd: 2 + sx });
   const foot = new THREE.Group(); foot.position.y = -.42; knee.add(foot);
-  part(foot, matFab, at(cyl(.088, .098, .13, 14, 2), 0, .02, -.002), CP, { amp: .01, fq: 22 }); // baggy cuff hanging over the boot
-  part(foot, matFab, at(cyl(.099, .1, .022, 14, 1), 0, -.045, -.002), 0x1c2536, { amp: .003 }); // hem band
+  part(foot, matFab, at(cyl(.108, .13, .15, 16, 2), 0, .02, -.002), CP, { amp: .01, fq: 22 }); // baggy cuff hanging over the boot
+  part(foot, matFab, at(cyl(.131, .132, .022, 16, 1), 0, -.055, -.002), 0x15171b, { amp: .003 }); // hem band
   part(foot, matGloss, at(cyl(.062, .066, .19, 12, 2), 0, -.03, -.005), CB);
   part(foot, matGloss, at(new THREE.BoxGeometry(.05, .014, .03), 0, -.02, -.072), 0x9aa3ad, { smooth: false }); // buckles
   part(foot, matGloss, at(new THREE.BoxGeometry(.05, .014, .03), 0, -.07, -.088), 0x9aa3ad, { smooth: false });
@@ -749,38 +750,38 @@ function makeLeg(sx) {
 }
 const legL = makeLeg(-1), legR = makeLeg(1);
 const abd = new THREE.Group(); abd.position.y = .07; rig.add(abd);
-part(abd, matFab, at(cyl(.175, .168, .24, 18, 4), 0, .12, 0, 1, 1, .68), CJ, { amp: .014, fq: 15, sd: 1 });
-part(abd, matFab, at(cyl(.176, .176, .05, 18, 1), 0, .005, 0, 1, 1, .7), 0x20242c, { amp: .004 }); // jacket hem over the pants
+part(abd, matFab, at(cyl(.2, .195, .26, 20, 4), 0, .12, 0, 1.05, 1, .7), CJ, { amp: .014, fq: 15, sd: 1 });
+part(abd, matFab, at(cyl(.202, .202, .06, 20, 1), 0, -.01, 0, 1.05, 1, .72), 0x101215, { amp: .004 }); // jacket hem over the pants
 part(abd, matFab, at(new THREE.BoxGeometry(.17, .22, .075), 0, .14, .115), 0x2a2e36, { smooth: false, amp: 0 }); // slim backpack (low on the back)
 const chest = new THREE.Group(); chest.position.y = .24; abd.add(chest);
-part(chest, matFab, at(cyl(.205, .165, .33, 20, 5), 0, .165, 0, 1, 1, .62), CJ, { amp: .013, fq: 13, sd: 3, cf: (x, y) => y > .1 && y < .18 ? CJ2 : null });
-part(chest, matFab, at(sph(.076, 12, 9), -.205, .29, 0, 1, .9, .95), CJ, { amp: .006 });
-part(chest, matFab, at(sph(.076, 12, 9), .205, .29, 0, 1, .9, .95), CJ, { amp: .006 });
-part(chest, matFab, at(sph(.115, 14, 10), 0, .3, .1, 1.25, .75, .95), 0x2a2e36, { amp: .012, fq: 22 }); // hood bunched behind the neck
+part(chest, matFab, at(cyl(.255, .2, .33, 22, 5), 0, .165, 0, 1.08, 1, .62), CJ, { amp: .013, fq: 13, sd: 3, cf: (x, y) => y > .1 && y < .16 ? CJ2 : null });
+part(chest, matFab, at(sph(.095, 12, 9), -.25, .29, 0, 1.1, .9, 1), CJ, { amp: .006 });
+part(chest, matFab, at(sph(.095, 12, 9), .25, .29, 0, 1.1, .9, 1), CJ, { amp: .006 });
+part(chest, matFab, at(sph(.14, 14, 10), 0, .31, .11, 1.3, .75, .95), 0x1d1f24, { amp: .012, fq: 22 }); // hood bunched behind the neck
 part(chest, matFab, at(new THREE.TorusGeometry(.098, .028, 8, 18).rotateX(Math.PI / 2), 0, .345, 0, 1, 1, .9), CJ, { amp: .006 }); // collar
 part(chest, matFab, at(new THREE.BoxGeometry(.012, .3, .01), 0, .16, -.1), 0x20242c, { smooth: false }); // zipper
 part(chest, matFab, at(new THREE.BoxGeometry(.07, .06, .02), .09, .2, -.098), 0x20242c, { smooth: false }); // chest pocket
 const neck = new THREE.Group(); neck.position.y = .335; chest.add(neck);
-part(neck, matFab, at(cyl(.07, .076, .11, 14, 2), 0, .035, 0), 0x3a4252, { amp: .005 });
+part(neck, matFab, at(cyl(.07, .076, .11, 14, 2), 0, .035, 0), 0x23262c, { amp: .005 });
 const head = new THREE.Group(); head.position.y = .1; neck.add(head);
 part(head, matFab, at(sph(.1, 18, 14), 0, .06, 0, .9, 1.12, 1), CS);
 part(head, matFab, at(sph(.019, 8, 6), 0, .035, -.098), CS);
-part(head, matFab, at(new THREE.SphereGeometry(.106, 18, 8, 0, Math.PI * 2, 2.05, 1.1), 0, .06, 0, .9, 1.12, 1), 0x3a4252, { amp: .004 }); // gaiter over chin and mouth
+part(head, matFab, at(new THREE.SphereGeometry(.106, 18, 8, 0, Math.PI * 2, 2.05, 1.1), 0, .06, 0, .9, 1.12, 1), 0x23262c, { amp: .004 }); // gaiter over chin and mouth
 part(head, matGloss, at(new THREE.SphereGeometry(.122, 26, 16, 0, Math.PI * 2, 0, 1.9), 0, .085, .01, 1, 1, 1.04), CH);
 part(head, matGloss, at(new THREE.BoxGeometry(.16, .012, .05), 0, .095, -.12), 0x23262d, { smooth: false });
 part(head, matGloss, at(new THREE.CylinderGeometry(.128, .128, .074, 24, 1, true, Math.PI - 1.05, 2.1), 0, .06, 0), 0x0f1115);
 part(head, matFab, at(new THREE.CylinderGeometry(.127, .127, .036, 24, 1, true, Math.PI + 1.05, Math.PI * 2 - 2.1), 0, .06, 0), 0x0f1115);
 { const lens = new THREE.Mesh(new THREE.CylinderGeometry(.131, .131, .05, 24, 1, true, Math.PI - .95, 1.9), matLens); lens.position.y = .06; head.add(lens); }
 function makeArm(sx) {
-  const sh = new THREE.Group(); sh.position.set(sx * .215, .295, 0); chest.add(sh);
-  part(sh, matFab, at(cyl(.062, .05, .29, 12, 4), 0, -.145, 0), CJ, { amp: .009, fq: 17, sd: 4 + sx });
+  const sh = new THREE.Group(); sh.position.set(sx * .265, .295, 0); chest.add(sh);
+  part(sh, matFab, at(cyl(.08, .068, .29, 14, 4), 0, -.145, 0), CJ, { amp: .009, fq: 17, sd: 4 + sx });
   const el = new THREE.Group(); el.position.y = -.29; sh.add(el);
-  part(el, matFab, at(sph(.05, 10, 8), 0, 0, .005), CJ, { amp: .005 });
-  part(el, matFab, at(cyl(.05, .042, .27, 12, 4), 0, -.135, 0), CJ, { amp: .008, fq: 19, sd: 5 });
+  part(el, matFab, at(sph(.068, 10, 8), 0, 0, .005), CJ, { amp: .005 });
+  part(el, matFab, at(cyl(.066, .058, .27, 14, 4), 0, -.135, 0), CJ, { amp: .008, fq: 19, sd: 5 });
   const hand = new THREE.Group(); hand.position.y = -.27; el.add(hand);
-  part(hand, matGloss, at(cyl(.06, .055, .11, 12, 1), 0, .005, 0), CG);
-  part(hand, matGloss, at(cyl(.064, .064, .02, 12, 1), 0, .05, 0), 0x2a2e36);
-  part(hand, matGloss, at(new THREE.CapsuleGeometry(.036, .05, 4, 8), 0, -.07, 0, 1.15, 1, .8), CG);
+  part(hand, matGloss, at(cyl(.075, .068, .11, 12, 1), 0, .005, 0), CG);
+  part(hand, matGloss, at(cyl(.078, .078, .03, 12, 1), 0, .05, 0), 0x2b2f36);
+  part(hand, matGloss, at(new THREE.CapsuleGeometry(.044, .06, 4, 8), 0, -.07, 0, 1.15, 1, .8), CG);
   part(hand, matGloss, at(new THREE.CapsuleGeometry(.014, .03, 3, 6), -sx * .03, -.05, -.025), CG);
   const pole = new THREE.Group(); hand.add(pole);
   part(pole, matMetal, at(cyl(.009, .009, 1.2, 6, 1), 0, -.5, 0), 0x9aa3ad, { smooth: false });
@@ -867,17 +868,22 @@ function place(obj, x, p) { // put an object on the (winding) centre line, rotat
 //  run-in -> take-off transition 0..Lr (parabola ending in the lip at height Hl, ~27 deg launch angle)
 //  -> table Lr..Lr+T (the gap: rises gently to the knuckle height Hk) -> rounded knuckle -> steep landing slope (~32 deg absolute) -> eased run-out.
 //  Every kicker samples its profile into a table (KP m steps), so its landing slope gets the right angle on the local hill.
-const KSIZES = { // Hl lip height, T table length, w width on top, vd design speed, vmin speed needed (m/s), run extra run-in (m), ls launch slope, rf table rise
-  s:  { name: 's',  Hl: 1.5, T: 7,  w: 4.5, vd: 12, vmin: 9.5, run: 0 }, // Phase 14: design speeds match the speeds that the (heavier) air drag lets you reach: normal ~15 m/s, tuck ~19 m/s
-  m:  { name: 'm',  Hl: 2.5, T: 11, w: 5.5, vd: 14.5, vmin: 11.5, run: 8 },
-  l:  { name: 'l',  Hl: 3.5, T: 16, w: 6.5, vd: 16.5, vmin: 13, run: 20 },
-  xl: { name: 'xl', Hl: 4.5, T: 20, w: 7.5, vd: 18.5, vmin: 14.5, run: 32 },
+// Real park jump: circular take-off arc (ramp length Lr, launch angle th vs. the slope -> radius R = Lr / sin th, lip height Hl = R (1 - cos th)), width w on top (3-6 m),
+// T = nominal table length (re-dimensioned from the flight in makeKS), vd design speed (normal ~15 m/s, tuck ~19 m/s), vmin = speed below which a warning shows, run = extra straight run-in (m)
+const KSIZES = {
+  s:  { name: 's',  Lr: 8,    th: 8,  w: 3.5, T: 5,  vd: 15, vmin: 10.5, run: 0 },
+  m:  { name: 'm',  Lr: 10.5, th: 12, w: 4.5, T: 7,  vd: 15, vmin: 11.5, run: 8 },
+  l:  { name: 'l',  Lr: 12.5, th: 15, w: 5.5, T: 9,  vd: 15, vmin: 12.5, run: 20 },
+  xl: { name: 'xl', Lr: 15,   th: 18, w: 6,   T: 12, vd: 15, vmin: 13.5, run: 32 },
 };
+// th = launch angle ABOVE the horizontal; the arc is built relative to the local slope (gradient g), so it is th + atan(g) against the hill (same absolute launch on every hill)
+function kArc(b, g) { const a = clamp(b.th * Math.PI / 180 + Math.atan(g), .3, .78), c = Object.assign({}, b); c.R = b.Lr / Math.sin(a); c.Hl = c.R * (1 - Math.cos(a)); return c; }
+for (const k in KSIZES) Object.assign(KSIZES[k], kArc(KSIZES[k], .35));
 const KP = 0.25;
 // build the profile table for given lip run Lr, table length T and landing steepness sT (landing slope length La follows from the height and the slope)
 function kBuild(b, Lr, T, sT) {
   const s = Object.assign({}, b); s.Lr = Lr; s.T = T;
-  s.Hk = b.Hl + 0.14 * T;
+  s.Hk = b.Hl + 0.14 * T + (b.ex || 0); // ex: extra knuckle height when a long landing needs a minimum slope
   const Rk = 2.4 + 0.35 * s.Hk, Rt = 3 + 0.8 * s.Hk;
   const Lc = Math.max(2, s.Hk / sT - (Rk + Rt) / 2), t1 = Lr + T;
   s.La = Rk + Lc + Rt; s.len = t1 + s.La; s.bwMax = Math.min(3.6, 0.9 * s.Hk + 0.3);
@@ -888,30 +894,33 @@ function kBuild(b, Lr, T, sT) {
   for (let i = 0; i < n; i++) {
     const t = i * KP; let h;
     if (t >= s.len) h = 0;
-    else if (t < Lr) h = b.Hl * (t / Lr) * (t / Lr);
+    else if (t < Lr) h = b.R - Math.sqrt(b.R * b.R - t * t); // circular arc, tangent to the slope at the start
     else if (t < t1) h = b.Hl + (s.Hk - b.Hl) * sm((t - Lr) / T);
     else { const q = (t - t1) / KP, j = Math.min(nl - 1, q | 0), l0 = land[j], l1 = land[j + 1]; h = s.Hk - (s.Hk - (l0 + (l1 - l0) * (q - j))) * k2; }
     tab[i] = Math.max(0, h);
   }
   s.tab = tab; return s;
 }
-// natural ballistic flight (no assist) from the lip at horizontal speed v: distance from the lip to the touchdown on the real surface (hill + kicker)
-function kFlight(s, p, v, dvy = 0) {
+function kFlight(s, p, v, dvy = 0, ret) {
   const H = t => baseY(p + t) + kProfile(s, t), t0 = s.Lr;
   let vy = v * (H(t0 - 0.05) - H(t0 - 0.5)) / 0.45 + dvy, y = H(t0), d = 0; const dt = 1 / 120;
-  for (let i = 0; i < 720; i++) { vy -= GRAV * dt; y += vy * dt; d += v * dt; if (y <= H(t0 + d) && i > 2) return d; }
+  for (let i = 0; i < 720; i++) { vy -= GRAV * dt; y += vy * dt; d += v * dt; if (y <= H(t0 + d) && i > 2) { if (ret) { ret.vy = vy; ret.v = v; } return d; } }
   return d;
 }
-// the kicker is dimensioned from its flight: the table (flat knuckle zone) is as long as the slowest sensible jump needs (touchdown just on the landing slope),
-// the landing slope is as long / steep as needed so that even the fastest allowed approach (1.2 x design speed) still touches down on it, not beyond.
+// the kicker is dimensioned from its flight (the ramp is fixed: circular arc): the knuckle sits where the normal jump (15 m/s + a normal pop) touches down at ~40 % of the landing slope,
+// the slope is long enough that the fastest sensible jump (tuck ~20 m/s + perfect pop) still lands on it and the slow one (11.5 m/s, no pop) does not land on the table.
+const KLAMAX = { s: 27, m: 34, l: 40, xl: 44 }; // longest landing slope per size (m)
 function makeKS(key, p) {
-  const b = KSIZES[key], g = gAt(p + 12), Lr = clamp(2 * b.Hl / (0.5 + g), 3.4, 16);
-  let T = b.T, sT = clamp(0.62 - gAt(p + Lr + T + 8), 0.16, 0.42), s = kBuild(b, Lr, T, sT);
-  for (let it = 0; it < 7; it++) {
-    const d1 = kFlight(s, p, b.vmin + 0.3), d2 = kFlight(s, p, b.vd * 1.35, 2.6), La = clamp((d2 - d1) / 0.8, 9, 85), Tn = clamp(d1 - 0.07 * La, b.T * 0.4, b.T * 2.4);
-    const Hk = b.Hl + 0.14 * Tn, Rk = 2.4 + 0.35 * Hk, Rt = 3 + 0.8 * Hk;
-    T += (Tn - T) * 0.7; sT = clamp(Hk / Math.max(1, La - (Rk + Rt) / 2), 0.16, 0.42);
-    s = kBuild(b, Lr, T, sT);
+  const b = kArc(KSIZES[key], (baseY(p + KSIZES[key].Lr - 4) - baseY(p + KSIZES[key].Lr + 4)) / 8);
+  let T = b.T, sT = 0.2, s = kBuild(b, b.Lr, T, sT);
+  for (let it = 0; it < 10; it++) {
+    const dn = kFlight(s, p, 15, 1.4), dlo = kFlight(s, p, 11.5, 0), dhi = kFlight(s, p, 19.8, 3.2);
+    const La = clamp(Math.max((dhi - dn) / 0.52, (dn - dlo) / 0.4, 14), 14, KLAMAX[key]), Tn = Math.max(2, dn - 0.4 * La);
+    const H0 = b.Hl + 0.14 * Tn, Rm = ((2.4 + 0.35 * H0) + (3 + 0.8 * H0)) / 2, SMIN = 0.1;
+    b.ex = Math.min(0.5, (b.ex || 0) * 0.5 + 0.5 * Math.max(0, SMIN * (La - Rm) - H0)); // knuckle high enough that the landing slope keeps >= SMIN relative to the hill over the needed length
+    const Hk = H0 + b.ex, Rk = 2.4 + 0.35 * Hk, Rt = 3 + 0.8 * Hk;
+    T += (Tn - T) * 0.7; sT = clamp(Hk / Math.max(1, La - (Rk + Rt) / 2), SMIN, 0.45);
+    s = kBuild(b, b.Lr, T, sT);
   }
   return s;
 }
@@ -978,9 +987,9 @@ function kickerGeo(s, p) {
       if (c < nO) { const f = OF[c]; xx = -(hw2 + f * bw); cc = 1 - sm(f); }
       else if (c < nO + nI) { xx = IN[c - nO] * hw2; cc = 1; }
       else { const f = OF[nO - 1 - (c - nO - nI)]; xx = hw2 + f * bw; cc = 1 - sm(f); }
-      const hv = h * cc, nz = (Math.sin(xx * .9 + t * .37) * .6 + Math.sin(xx * .37 - t * .71 + 2) * .4) * .05 * cc * wl;
+      const hv = h * cc, nz = (Math.sin(xx * .9 + t * .37) * .6 + Math.sin(xx * .37 - t * .71 + 2) * .4) * 0 * cc * wl; // no bumps: the mesh is exactly the physics height field
       const i = r * nc + c;
-      pos[i * 3] = xx; pos[i * 3 + 1] = by(t) + hv + nz - .1 * (1 - sm(hv / .25)); pos[i * 3 + 2] = -t; uv[i * 2] = xx; uv[i * 2 + 1] = t;
+      pos[i * 3] = xx; pos[i * 3 + 1] = by(t) + hv + nz - .04 * (1 - sm(hv / .25)); pos[i * 3 + 2] = -t; uv[i * 2] = xx; uv[i * 2 + 1] = t;
       let k = 1, cr = 1, cg = 1, cb = 1;
       if (t < s.Lr) k = .88 + .12 * Math.pow(t / s.Lr, 1.3);
       else if (t > s.Lr + s.T) { const u = Math.min(1, (t - s.Lr - s.T) / s.La * 4); k = .94 + .06 * u; cr = .96; cg = .985; cb = 1.04; }
@@ -1126,15 +1135,15 @@ const railDH = (f, p) => { const a = Math.max(f.p0, p - .3), c = Math.min(f.p0 +
 const railDX = (f, p) => { const a = Math.max(f.p0, p - .3), c = Math.min(f.p0 + f.len, p + .3); return c > a ? (railX(f, c) - railX(f, a)) / (c - a) : 0; };
 // kind: [type, base height, collision width, label, wobble, points factor, drop / rise dh, bulge amp, length range min, max (m)]
 const RKINDS = {
-  flat: ['rail', .8, .5, 'Flat Rail', 1, 1, 0, 0, 14, 56], down: ['rail', 1.2, .5, 'Down Rail', 1, 1.05, .85, 0, 16, 48], up: ['rail', .4, .5, 'Up Rail', 1.2, 1.25, 1.35, 0, 11, 22],
-  fd: ['rail', 1.05, .5, 'Flat-Down Rail', 1, 1.05, .85, 0, 24, 44], dfd: ['rail', 1.3, .5, 'Down-Flat-Down Rail', 1.1, 1.2, .5, 0, 32, 50],
-  kink: ['rail', .95, .5, 'Kinked Rail', 1.1, 1.15, .45, 0, 24, 46], rainbow: ['rail', .55, .5, 'Rainbow Rail', 1.2, 1.2, 0, 1.15, 16, 34],
-  srail: ['rail', .85, .5, 'S-Rail', 1.25, 1.3, 0, 1.1, 26, 44], crail: ['rail', .85, .5, 'C-Rail', 1.2, 1.25, 0, 1.4, 24, 40],
-  bar: ['rail', .8, .5, 'Flat Bar', 1, 1.05, 0, 0, 14, 44], dbar: ['rail', 1.15, .5, 'Down Bar', 1, 1.1, .8, 0, 18, 40],
-  fat: ['rail', .62, .75, 'Fat Rail', .35, .9, 0, 0, 18, 40], tube: ['rail', 1.0, 1.0, 'Tube', .3, 1.0, 0, 0, 10, 22],
+  flat: ['rail', .75, .5, 'Flat Rail', 1, 1, 0, 0, 5, 10], down: ['rail', .95, .5, 'Down Rail', 1, 1.05, .5, 0, 5, 10], up: ['rail', .5, .5, 'Up Rail', 1.2, 1.25, .45, 0, 4, 7],
+  fd: ['rail', .95, .5, 'Flat-Down Rail', 1, 1.05, .45, 0, 6, 10], dfd: ['rail', 1.0, .5, 'Down-Flat-Down Rail', 1.1, 1.2, .25, 0, 7, 10],
+  kink: ['rail', .85, .5, 'Kinked Rail', 1.1, 1.15, .3, 0, 6, 9], rainbow: ['rail', .55, .5, 'Rainbow Rail', 1.2, 1.2, 0, .4, 5, 9],
+  srail: ['rail', .8, .5, 'S-Rail', 1.25, 1.3, 0, .5, 6, 10], crail: ['rail', .8, .5, 'C-Rail', 1.2, 1.25, 0, .7, 6, 10],
+  bar: ['rail', .7, .5, 'Flat Bar', 1, 1.05, 0, 0, 5, 9], dbar: ['rail', 1.0, .5, 'Down Bar', 1, 1.1, .45, 0, 5, 9],
+  fat: ['rail', .6, .5, 'Fat Rail', .35, .9, 0, 0, 5, 9], tube: ['rail', 1.0, 1.0, 'Tube', .3, 1.0, 0, 0, 4, 8],
   wall: ['box', .95, .6, 'Mauer', .5, 1, 0, 0, 7, 20], ledge: ['box', .5, 1.1, 'Ledge', .4, .9, 0, 0, 8, 26], bench: ['box', .55, .55, 'Parkbank', .6, 1, 0, 0, 3, 5],
-  box: ['box', .55, 1.4, 'Flat Box', .5, .9, 0, 0, 8, 30], wbox: ['box', .55, 2.3, 'Wide Box', .4, .85, 0, 0, 8, 22], nbox: ['box', .62, .75, 'Narrow Box', .8, 1.15, 0, 0, 10, 28],
-  fdf: ['box', 1.05, 1.4, 'Flat-Down-Flat Box', .5, 1, .65, 0, 18, 32], dbox: ['box', 1.0, 1.4, 'Down Box', .5, 1, .55, 0, 14, 28], kbox: ['box', .85, 1.4, 'Kinked Box', .55, 1.1, .7, 0, 16, 30],
+  box: ['box', .55, .5, 'Flat Box', .5, .9, 0, 0, 5, 10], wbox: ['box', .5, .6, 'Wide Box', .4, .85, 0, 0, 5, 9], nbox: ['box', .65, .4, 'Narrow Box', .8, 1.15, 0, 0, 5, 10],
+  fdf: ['box', .85, .5, 'Flat-Down-Flat Box', .5, 1, .3, 0, 7, 10], dbox: ['box', .9, .5, 'Down Box', .5, 1, .35, 0, 6, 10], kbox: ['box', .8, .5, 'Kinked Box', .55, 1.1, .3, 0, 6, 10],
 };
 // station list along the feature (dense near knees), each with world position of the centre line
 function stations(f, step) {
@@ -1224,7 +1233,7 @@ function addRail(x, p, len, kind, o = {}) {
   if (kind === 'rail') kind = 'down'; // old name
   const K = RKINDS[kind], isBox = K[0] === 'box', isTube = kind === 'tube', isBar = kind === 'bar' || kind === 'dbar';
   const f = { type: K[0], kind, x, p0: p, len, w: o.w || K[2], h: o.h != null ? o.h : K[1], dh: o.dh != null ? o.dh : K[6], amp: o.amp != null ? o.amp : K[7], sg: o.sg || (rng() < .5 ? -1 : 1), label: K[3], wob: K[4], gm: K[5],
-    k: kind === 'kink' ? (rng() < .5 ? -1 : 1) * 1.6 : 0, fat: kind === 'fat' || isTube, r: isTube ? (o.r || .44) : kind === 'fat' ? .2 : .04, up: kind === 'up', lift: o.lift || 0 }; // lift: height of the roof / terrace the feature stands on (h already includes it)
+    k: kind === 'kink' ? (rng() < .5 ? -1 : 1) * .8 : 0, fat: kind === 'fat' || isTube, r: isTube ? (o.r || .25) : kind === 'fat' ? .1 : .035, up: kind === 'up', lift: o.lift || 0 }; // lift: height of the roof / terrace the feature stands on (h already includes it)
   if (isTube) { f.h = 2 * f.r + .1; f.w = f.r * 2; }
   f.rh = railH(f, p) - f.lift; f.rl = o.noRamp ? 0 : clamp(f.rh * 3.4, 2.2, 4.4); f.rw = isBox ? f.w / 2 + .35 : isTube ? f.r + .5 : (f.fat ? .85 : .7); f.rb = .6;
   f.ext = f.rw + f.rb + (kind === 'srail' || kind === 'crail' ? f.amp : 0) + (kind === 'kink' ? Math.abs(f.k) : 0); // half lateral extent of the setup (layout)
@@ -1232,8 +1241,8 @@ function addRail(x, p, len, kind, o = {}) {
   const pt = (d, y) => { const q = p + d; toW(railX(f, q), q); return new THREE.Vector3(_w.x, baseY(q) + railH(f, q) + y, _w.z); };
   const st = stations(f, isBox ? 1.2 : curved ? .7 : kind === 'rainbow' ? .8 : 1.1), tops = st.map(s => pt(s.d, 0));
   const fr = frames(tops), sup = [];
-  for (let d = isBox ? 1 : .8; d < len - .4; d += isBox ? 2.8 : isTube ? 4 : f.fat ? 3 : 3.4) sup.push(d);
-  sup.push(len - .5);
+  for (let d = isBox ? 1 : .8; d < len - .4; d += isBox ? 2.6 : isTube ? 3 : f.fat ? 2.6 : 2.6) sup.push(d);
+  if (len - .5 - sup[sup.length - 1] > 1.2) sup.push(len - .5); else sup[sup.length - 1] = len - .5;
   if (isBox) {
     const ci = o.ci != null ? o.ci : boxN++ % 5, hw2 = f.w / 2;
     const slab = sweep(fr.map(q => ({ c: q.c, r: q.r, u: q.u, t: q.t, d: q.d })), rect(-hw2, hw2, -.06, 0), false, 2.5);
@@ -1513,7 +1522,7 @@ function cityAssets() {
   pole.userData.own = false; head.userData.own = false;
   CM = { fac, shop, stone, car, road, plz, mark, steel, lamp, pole, head, lit }; cityTheme(); return CM;
 }
-function cityTheme() { if (typeof chaletTheme === 'function') chaletTheme(); if (!CM) return; for (const m of CM.lit) m.emissiveIntensity = m === CM.lamp ? (NIGHT ? 2.2 : .25) : (NIGHT ? 1.15 : .1); }
+function cityTheme() { if (typeof stationTheme === 'function') stationTheme(); if (typeof chaletTheme === 'function') chaletTheme(); if (!CM) return; for (const m of CM.lit) m.emissiveIntensity = m === CM.lamp ? (NIGHT ? 2.2 : .25) : (NIGHT ? 1.15 : .1); }
 
 /* ---------- Phase 11: alpine chalets for the town approach (shared geometry, wood / plaster / snow roof, windows glow at night) ---------- */
 let CHAL = null;
@@ -1789,13 +1798,13 @@ function wallHit(px, pp, py) { // rode / flew into a building, a terrace face or
 const PARKS = [
   { id: 'rail', name: 'Rail Garden', desc: 'Rails und Boxen in vielen Formen: Flat, Down, Up, Rainbow, S- und C-Rails, Kinks, Flatbars, Fat Rails und Tubes, dazu breite und schmale Boxen. Kurz und lang, dazu kleine Kicker zum Reinspringen.',
     length: Infinity, railLen: 42, boxLen: 22, rmix: { rail: 1.3, box: .55, tube: 1 }, big: false, seed: 11, secs: ['rails', 'railsC', 'boxes', 'railsB', 'railjump', 'railsC', 'rails'], pv: { rail: 13, box: 8, kick: 2, big: 0 },
-    missions: [{ t: 'score', v: 3500 }, { t: 'grind', v: 1.5 }, { t: 'dist', v: 1500 }] },
+    missions: [{ t: 'score', v: 3500 }, { t: 'grind', v: 0.5 }, { t: 'dist', v: 1500 }] },
   { id: 'air', name: 'Big Air Line', desc: 'Drei parallele Sprunglinien mit grossen Kickern, ein Hip und weite Sprünge. Zeit für Flips, Spins und lange Grabs.',
     length: Infinity, railLen: 30, boxLen: 22, big: true, air: true, seed: 23, secs: ['bigline', 'jumpsB', 'hip', 'bigline', 'jumpsB'], pv: { rail: 0, box: 0, kick: 5, big: 9 },
     missions: [{ t: 'score', v: 8000 }, { t: 'flip', v: 1 }, { t: 'spin', v: 540 }, { t: 'dist', v: 1500 }] },
   { id: 'mixed', name: 'Mixed Park', desc: 'Alles zusammen: Boxen, Rails, Sprunglinien und Rail-Jumps, mit Engstellen und breiten Abschnitten. Der Allround-Slopestyle.',
     length: Infinity, railLen: 48, boxLen: 24, rmix: { rail: 1, box: 1.2, tube: 1 }, big: true, seed: 37, secs: ['boxes', 'jumpsA', 'rails', 'jumpsB', 'railjump', 'pipe', 'hip', 'railsB', 'bigline'], pv: { rail: 7, box: 4, kick: 6, big: 4, pipe: 1 },
-    missions: [{ t: 'score', v: 9000 }, { t: 'spin', v: 360 }, { t: 'grind', v: 2 }, { t: 'combo', v: 4 }, { t: 'dist', v: 2500 }] },
+    missions: [{ t: 'score', v: 9000 }, { t: 'spin', v: 360 }, { t: 'grind', v: 0.5 }, { t: 'combo', v: 4 }, { t: 'dist', v: 2500 }] },
   { id: 'free', name: 'Freeride', desc: 'Keine Hindernisse. Eine kurvige Piste mit Hügeln, Engstellen und breiten Hängen. Carven, Tempo und freie Tricks im Gelände.',
     length: Infinity, railLen: 40, boxLen: 22, big: true, free: true, seed: 5, secs: [], pv: {}, missions: [] },
   { id: 'pipe', name: 'Halfpipe', desc: 'Lange Halfpipes mit hohen Wänden: Pumpe dich mit Lenken die Wände hoch, flieg senkrecht über die Lippe aus, drehe, flippe und lande wieder in der Röhre. Dazwischen kleine Kicker.',
@@ -1803,10 +1812,10 @@ const PARKS = [
     missions: [{ t: 'score', v: 6000 }, { t: 'spin', v: 540 }, { t: 'flip', v: 1 }, { t: 'combo', v: 4 }, { t: 'dist', v: 1500 }] },
   { id: 'city', name: 'Stadt', city: true, desc: 'Eine verschneite Stadt zum freien Befahren: Hauptstraße, Plätze, Kreuzungen, Treppen mit Handrails, Mauern und Ledges, Geschäfte mit Rampen aufs Dach, Tischsprünge und Höhenunterschiede. Tricks, Grinds und Kombos wie im Park. Die Stadt ist auch das Ende der „Gesamten Abfahrt“ vom Gipfel.',
     length: Infinity, railLen: 30, boxLen: 22, big: true, seed: 53, secs: ['avenue', 'shops', 'junction', 'stairs', 'plaza', 'mauern', 'avenue', 'stairs', 'junction', 'plaza', 'shops', 'mauern'], pv: {},
-    missions: [{ t: 'score', v: 6000 }, { t: 'grind', v: 2 }, { t: 'combo', v: 4 }, { t: 'spin', v: 540 }, { t: 'dist', v: 1500 }] },
+    missions: [{ t: 'score', v: 6000 }, { t: 'grind', v: 0.5 }, { t: 'combo', v: 4 }, { t: 'spin', v: 540 }, { t: 'dist', v: 1500 }] },
   { id: 'world', name: 'Gesamte Abfahrt', world: true, desc: 'Der ganze Berg in einer Fahrt: oben die Snowparks (Rail Garden, Big Air Line, Mixed Park, Halfpipe), dazwischen normale Pisten und unten die Stadt. Frei durchfahren (ca. 3 km), überall Tricks und Punkte. Die Stadt kannst du auch direkt als eigenen Park starten.',
     length: Infinity, railLen: 42, boxLen: 22, big: false, seed: 61, secs: [], pv: { rail: 7, box: 5, kick: 6, big: 4, pipe: 1 },
-    missions: [{ t: 'score', v: 12000 }, { t: 'grind', v: 2 }, { t: 'combo', v: 4 }, { t: 'spin', v: 540 }, { t: 'dist', v: 2800 }] },
+    missions: [{ t: 'score', v: 12000 }, { t: 'grind', v: 0.5 }, { t: 'combo', v: 4 }, { t: 'spin', v: 540 }, { t: 'dist', v: 2800 }] },
 ];
 function missionText(m) {
   switch (m.t) {
@@ -1860,26 +1869,60 @@ function makeFinish(len) {
   place(g, 0, len); scene.add(g);
   return g;
 }
-// Bergstation of the main gondola (Phase 14): every run starts inside this hall, which straddles the piste: closed at the back, open towards the slope with a clear exit portal "AUSGANG"
+// Bergstation of the main gondola (Phase 14/15): every run starts inside this hall, which straddles the piste: closed at the back, open towards the slope through a lit exit portal "AUSGANG"; a canopy, a marked lane, pennant lines and lamps lead out onto the piste; bullwheel + cabins stand at the left wall
 const START_P = -26; let TOPH = null;
 function portalHall(o) {
-  const { a, b, q0, q1, H } = o, xs = o.xs || 0, parts = [], add = (g, c) => parts.push(colored(g, c)), wc = 0xcfc8ba, wl = (x0, x1, c, d, y0, y1, cc) => add(sbox(x0, x1, c, d, y0, y1, xs), cc);
-  add(sbox(a - 2.4, b + 2.4, q0 - .6, q1 + 1.2, H, H + .55, xs), 0xdde4ec); add(sbox(a - 1.6, b + 1.6, q0 + .3, q1 + .4, H + .55, H + .85, xs), 0x2a7bff);
-  add(sbox(a - 2.3, b + 2.3, q0 - .5, q1 + 1.1, H + .5, H + .78, xs), 0xf3f7fb); add(sbox(a - 1, b + 1, q0 + 1.2, q1 - .8, H + .78, H + 1.2, xs), 0xffffff); add(sbox(a + 1.5, b - 1.5, q0 + 3, q1 - 3, H + 1.2, H + 1.45, xs), 0xfbfdff);
-  wl(a - 2, a, q0, q1, -6, H, wc); wl(b, b + 2, q0, q1, -6, H, wc); wl(a - 2, b + 2, q0, q0 + 2, -6, H, wc); // side walls, back wall
-  wl(a, b, q1 - 2, q1, 5.6, H, 0xdde4ec); // lintel over the exit
-  wl(a - .5, a + .6, q1 - 2.4, q1 + .4, 0, 5.6, 0x2a7bff); wl(b - .6, b + .5, q1 - 2.4, q1 + .4, 0, 5.6, 0x2a7bff); // exit posts
-  wl(a, a + .05, q0 + 4, q1 - 6, 2.2, 4.4, 0x9fd0ea); wl(b - .05, b, q0 + 4, q1 - 6, 2.2, 4.4, 0x9fd0ea); // windows
-  for (let k = 0; k < 5; k++) { const pq = q0 + 6 + k * ((q1 - q0 - 14) / 4); wl(a, a + .5, pq, pq + .6, 0, H, 0xb9b3a6); wl(b - .5, b, pq, pq + .6, 0, H, 0xb9b3a6); } // pilasters
-  if (!_stMat) _stMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .15 });
-  const g = new THREE.Group(), m = new THREE.Mesh(mergeGeometries(parts, false), _stMat); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; g.add(m);
-  const cx = (a + b) / 2 + xs, sw = b - a - 3, mk = (txt, bg, w, p, ry) => { const sg = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.6), new THREE.MeshBasicMaterial({ map: textTex(txt, bg, '#fff', Math.round(w / 1.6 * 160), 160) })); sg.position.set(cx, baseY(q1) + 7.4, -p); sg.rotation.y = ry; g.add(sg); };
-  mk('AUSGANG  ->', '#1e8f4f', sw, q1 - 2.1, 0); mk('BERGSTATION', '#1e4f8f', sw, q1 + .12, Math.PI);
+  const { a, b, q0, q1, H } = o, xs = o.xs || 0, Hr = H + 2.8, S = [], Lt = [], Gl = [], Gw = GB(), Ln = GB(), Fl = GB(), g = new THREE.Group(), M = stm();
+  const add = (gm, c) => S.push(colored(gm, c)), lit = (gm, c) => Lt.push(colored(gm, c)), bx = (x0, x1, c, d, y0, y1, cc) => add(sbox(x0, x1, c, d, y0, y1, xs), cc), lx = (x0, x1, c, d, y0, y1, cc) => lit(sbox(x0, x1, c, d, y0, y1, xs), cc), wc = 0xcfc8ba;
+  // roof: slab, blue underside, stepped snow, overhanging eave; glass band between wall and roof
+  bx(a - 2.4, b + 2.4, q0 - .6, q1 + 1.2, Hr, Hr + .55, 0xdde4ec); bx(a - 2.4, b + 2.4, q0 - .6, q1 + 1.2, Hr - .35, Hr, 0xb8946a); bx(a - 2.3, b + 2.3, q0 - .5, q1 + 1.1, Hr + .5, Hr + .78, 0xf3f7fb); bx(a - 1, b + 1, q0 + 1.2, q1 - .8, Hr + .78, Hr + 1.2, 0xffffff); bx(a + 1.5, b - 1.5, q0 + 3, q1 - 3, Hr + 1.2, Hr + 1.45, 0xfbfdff);
+  { const I = []; icicles(I, b + 2.2, q0, q1, Hr - .35, xs, 1); for (const c of I) S.push(c); }
+  Gl.push(sbox(a, b, q1 - .7, q1 - .5, H, Hr, xs)); Gl.push(sbox(a, b, q0 + 1.5, q0 + 1.7, H, Hr, xs)); Gl.push(sbox(a + .1, a + .3, q0 + 1.5, q1 - .5, H, Hr, xs)); Gl.push(sbox(b - .3, b - .1, q0 + 1.5, q1 - .5, H, Hr, xs));
+  for (let q = q0 + 2; q < q1 - .5; q += 4) { bx(a, a + .5, q - .12, q + .12, H, Hr, 0x5b3a22); bx(b - .5, b, q - .12, q + .12, H, Hr, 0x5b3a22); }
+  for (let x = a; x <= b + .1; x += (b - a) / 6) bx(x - .12, x + .12, q1 - .8, q1 - .45, H, Hr, 0x5b3a22);
+  // walls: side walls with windows and pilasters, back wall, lintel + stone/timber exit pillars
+  bx(a - 2, a, q0, q1, -6, H, wc); bx(b, b + 2, q0, q1, -6, H, wc); bx(a - 2, b + 2, q0, q0 + 2, -6, H, wc);
+  bx(a, a + .05, q0 + 4, q1 - 6, 2.2, 4.4, 0x9fd0ea); bx(b - .05, b, q0 + 4, q1 - 6, 2.2, 4.4, 0x9fd0ea);
+  for (let k = 0; k < 5; k++) { const pq = q0 + 6 + k * ((q1 - q0 - 14) / 4); bx(a, a + .5, pq, pq + .6, 0, H, 0xb9b3a6); bx(b - .5, b, pq, pq + .6, 0, H, 0xb9b3a6); lx(a + .5, a + .62, pq + .1, pq + .5, 2.2, 4.4, 0xfff0c8); lx(b - .62, b - .5, pq + .1, pq + .5, 2.2, 4.4, 0xfff0c8); }
+  bx(a, b, q1 - 2.3, q1, 5.6, H, 0x1e4f8f); bx(a, b, q1 - 2.4, q1 + .1, 5.3, 5.6, 0xffb02e); lx(a + 1.5, b - 1.5, q1 - 2.1, q1 - 1.9, 5.15, 5.3, 0xd8ffe8);
+  for (const [x0, x1] of [[a - .2, a + 1.7], [b - 1.7, b + .2]]) { bx(x0, x1, q1 - 2.5, q1 + .6, 0, 5.6, 0x9aa1a8); bx(x0 - .1, x1 + .1, q1 - 2.6, q1 + .7, 3.2, 3.5, 0x6d747b); bx(x0 - .1, x1 + .1, q1 - 2.6, q1 + .7, 5.3, 5.7, 0x6b4426); lx(x0 + .3, x1 - .3, q1 + .6, q1 + .7, 1.0, 4.8, 0x7dffb0); }
+  // canopy over the exit (reaches 7 m out onto the piste) with braces + light strips
+  bx(a - 1.2, b + 1.2, q1 - 2.4, q1 + 7, H - 2.4, H - 1.9, 0xdde4ec); bx(a - 1.1, b + 1.1, q1 - 2.2, q1 + 6.9, H - 1.9, H - 1.6, 0xf7fafd); bx(a - 1.2, b + 1.2, q1 + 6.6, q1 + 7, H - 3.0, H - 1.9, 0x1fb26a);
+  for (let k = 0; k < 7; k++) { const x = a + 1 + k * (b - a - 2) / 6; S.push(colored(beam3([x + xs, baseY(q1) + 5.6, -q1], [x + xs, baseY(q1 + 6) + H - 3.0, -(q1 + 6)], .26), 0x6b4426)); }
+  for (const x of [-9, -3, 3, 9]) lx(x - .15, x + .15, q1 + .5, q1 + 6, H - 2.46, H - 2.4, 0xd8ffe8);
+  for (let x = a + 1; x < b; x += 1.6) lx(x, x + .3, q1 + 6.95, q1 + 7.1, H - 2.7, H - 2.45, 0xd8ffe8);
+  // interior: timber beams, light bars, dark floor mat with green chevrons (leading out)
+  for (let q = q0 + 3; q < q1 - 1; q += 5) bx(a + .4, b - .4, q, q + .35, Hr - .75, Hr - .35, 0x6b4426);
+  for (const x of [a * .5, 0, b * .5]) for (let q = q0 + 5; q < q1 - 2; q += 8) { lx(x - .3, x + .3, q - 2, q + 2, Hr - .46, Hr - .34, 0xfff0c8); glowQ(Gw, x - 4, x + 4, q - 4, q + 4, 0x6a5a3a); }
+  gstrip(Ln, () => a + .4, () => b - .4, q0 + .5, q1 - 1.4, .035, 0x808b97, 0); gstrip(Ln, () => a + .55, () => a + .95, q0 + .5, q1 - 1.4, .05, 0xf2c230, 0); gstrip(Ln, () => b - .95, () => b - .55, q0 + .5, q1 - 1.4, .05, 0xf2c230, 0);
+  const A = (x, p) => gY(x, p, .065), GR = 0x39d27a;
+  for (let p = q0 + 5; p < q1 - 4; p += 7) { gq(Ln, A(-3.2, p), A(-2.4, p), A(.4, p + 2.8), A(-.4, p + 2.8), [0, 1, 0], GR); gq(Ln, A(2.4, p), A(3.2, p), A(.4, p + 2.8), A(-.4, p + 2.8), [0, 1, 0], GR); }
+  for (let p = q1 - 1.4, k = 0; p < q1 - .1; p += 1.25, k++) for (let x = a + .4; x < b - .4; x += 2.5) gq(Ln, A(x, p), A(Math.min(x + 1.25, b - .4), p), A(Math.min(x + 1.25, b - .4), p + 1.25), A(x, p + 1.25), [0, 1, 0], (k % 2) ? 0x20242a : 0xf2c230);
+  // lane outside: mint band with edge lines, chevrons, lamps + pennant lines flaring along the piste edges
+  const hl = p => Math.min(hw(p) - 1.6, 12.5), n0 = q1 + 60;
+  gstrip(Ln, p => -hl(p), p => hl(p), q1 - 1.4, n0, .035, 0xbfe4d0, 0); gstrip(Ln, p => -hl(p), p => -hl(p) + .4, q1 - 1.4, n0, .05, 0xffffff, 0); gstrip(Ln, p => hl(p) - .4, p => hl(p), q1 - 1.4, n0, .05, 0xffffff, 0);
+  for (let p = q1 + 3; p < n0 - 4; p += 9) { const h = Math.min(3.6, hl(p) - 1.8); gq(Ln, A(-h, p), A(-h + .8, p), A(.4, p + h * .85), A(-.4, p + h * .85), [0, 1, 0], GR); gq(Ln, A(h - .8, p), A(h, p), A(.4, p + h * .85), A(-.4, p + h * .85), [0, 1, 0], GR); }
+  for (const sd of [-1, 1]) { const pts = []; for (let p = q1 + 2, i = 0; p < n0 + .1; p += 9, i++) { const x = sd * (hw(p) - .7); pts.push([x, baseY(p), -p]); add(sbox(x - .08, x + .08, p - .08, p + .08, -.35, 2.5), i % 2 ? 0xff7a1a : 0x2b2f36); }
+    for (let i = 0; i < pts.length - 1; i++) { const u = pts[i], v = pts[i + 1]; for (let k = 0; k < 5; k++) { const t0 = (k + .12) / 5, t1 = (k + .88) / 5, tm = (k + .5) / 5, pt = (t, dy) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t + 2.5 - .22 * Math.sin(Math.PI * t) + dy, u[2] + (v[2] - u[2]) * t]; gtri(Fl, pt(t0, 0), pt(t1, 0), pt(tm, -.7), null, [0x39d27a, 0xffffff, 0x2a7bff, 0xff8a1e][(i + k) % 4]); } }
+    for (let p = q1 + 11; p < n0 - 2; p += 18) { const x = sd * (hw(p) - 1.5), pp = p; add(sbox(x - .08, x + .08, pp - .08, pp + .08, -.35, 5.0), 0x4a525c); add(sbox(Math.min(x, x - sd * .9), Math.max(x, x - sd * .9), pp - .06, pp + .06, 4.9, 5.02), 0x4a525c); lit(sbox(x - sd * .75 - .3, x - sd * .75 + .3, pp - .16, pp + .16, 4.78, 4.9), 0xfff0c8); glowQ(Gw, x - 4.5, x + 4.5, pp - 6, pp + 6, 0x7a6038); }
+  }
+  glowQ(Gw, -9, 9, q1 - 1, q1 + 14, 0x1d7a45); glowQ(Gw, a + 2, b - 2, q1 - 10, q1 - 1, 0x1d5a3a);
+  // bullwheel + cabins along the left wall
+  { const cx = a + 3.4, cp = q0 + 10, wy = baseY(cp) + 4.6;
+    S.push(colored(new THREE.CylinderGeometry(.35, .35, 5.8, 10).translate(cx + xs, baseY(cp) + 1.9, -cp), 0x6c7480)); S.push(colored(new THREE.BoxGeometry(2.6, .5, 1.4).translate(cx + xs, baseY(cp) - .2, -cp), 0xff8a1e));
+    for (const sx of [-1.3, 1.3]) S.push(colored(abox(cx + sx - .05, cx + sx + .05, cp, q0 + .3, wy - .05, wy + .05, xs), 0x2a2e36));
+    for (const [sx, pp] of [[-1.3, q0 + 4.2], [1.3, q0 + 6.6], [-1.3, q0 + 8.0]]) S.push(cabinG(cx + sx + xs, wy, -pp, 0x2a7bff));
+    addWheel(g, cx + xs, wy, -cp); glowQ(Gw, cx - 5, cx + 5, cp - 6, cp + 6, 0x4a4a30); }
+  stMeshes(g, S, Lt, Gl, Gw);
+  for (const [G, mt, rc] of [[Ln, M.lane, true], [Fl, M.flag, false]]) { const gm = gfin(G); if (gm) { const m = new THREE.Mesh(gm, mt); m.receiveShadow = rc; g.add(m); } }
+  const cx = (a + b) / 2 + xs, sw = b - a - 4, y1 = baseY(q1);
+  signPlane(g, 'ausg' + sw.toFixed(1), sw, 2.6, { l1: 'AUSGANG', sub: 'Gute Fahrt!', c1: '#2fa860', c2: '#14703c', sc: '#ffffff' }, cx, y1 + 7.5, -(q1 - 2.32), 0);
+  signPlane(g, 'bgst' + sw.toFixed(1), sw, 2.6, { l1: 'BERGSTATION', sub: 'Gondelbahn', icon: true }, cx, y1 + 7.5, -(q1 + .12), Math.PI);
   g.userData.own = true; return g;
 }
 function addStartArea() {
   { const sx = cxF(-18), e = CITYP ? 15 : hw(-20) + .8, st = portalHall({ a: -e, b: e, q0: -52, q1: -2, H: 10, xs: sx }); TOPH = { q0: -52, q1: -2, hx: e - .8 };
-    scene.add(st); decos.push({ p: -20, mesh: st }); }
+    scene.add(st); decos.push({ p: 40, mesh: st }); }
   if (CITYP) { cityGate(8, 'PULVERSTADT  -  START'); return; }
   // start gate
   const W = hw(8) - 1, gate = new THREE.Group();
@@ -1897,7 +1940,7 @@ function dropDeco(d) { scene.remove(d.mesh); if (d.mesh.userData.own) d.mesh.tra
 
 // course sections: each returns the p-length it consumed
 // ---- rail / box setups: lanes side by side (never overlapping), each lane a chain of single features with run-in space; kind, length and parameters are drawn per feature ----
-const RAILW = [['flat', .14], ['down', .13], ['up', .08], ['fd', .06], ['dfd', .08], ['kink', .07], ['rainbow', .1], ['srail', .09], ['crail', .07], ['bar', .06], ['dbar', .04], ['fat', .05]];
+const RAILW = [['flat', .14], ['down', .13], ['up', .08], ['fd', .06], ['dfd', .08], ['kink', .07], ['rainbow', .1], ['srail', .09], ['crail', .07], ['bar', .06], ['dbar', .04]];
 const BOXW = [['box', .3], ['wbox', .2], ['nbox', .2], ['fdf', .1], ['dbox', .1], ['kbox', .1]];
 function wpick(list) { let t = 0; for (const e of list) t += e[1]; let u = rng() * t; for (const e of list) { u -= e[1]; if (u <= 0) return e[0]; } return list[0][0]; }
 const DROPS = { down: 1, dbar: 1, fd: 1, kink: 1, fdf: 1, dbox: 1, kbox: 1, dfd: 2 };
@@ -1910,9 +1953,9 @@ function specFor(kind) { // length + per-instance parameters of a rail / box kin
   const K = RKINDS[kind];
   const v = rng(), q = v < .4 ? rng() * .3 : v < .75 ? .3 + rng() * .35 : .65 + rng() * .35; // short 40 %, medium 35 %, long 25 %
   const len = Math.round(K[8] + (K[9] - K[8]) * q), o = { h: K[1] + (K[0] === 'rail' && kind !== 'tube' ? (rng() - .5) * .2 : 0) };
-  if (K[6]) { o.dh = K[6] * (.8 + .5 * rng()); if (DROPS[kind]) o.dh = Math.min(o.dh, (o.h - .3) / DROPS[kind]); }
-  if (K[7]) o.amp = K[7] * (.8 + .45 * rng());
-  if (kind === 'tube') o.r = .36 + rng() * .16;
+  if (K[6]) { o.dh = K[6] * (.8 + .5 * rng()); if (DROPS[kind]) o.dh = Math.min(o.dh, (o.h - .45) / DROPS[kind]); if (kind === 'up') o.dh = Math.min(o.dh, 1.0 - o.h); }
+  if (K[7]) { o.amp = K[7] * (.8 + .45 * rng()); if (kind === 'rainbow') o.amp = Math.min(o.amp, 1.0 - o.h); }
+  if (kind === 'tube') o.r = .22 + rng() * .06;
   return [kind, len, o];
 }
 // a setup: 2-3 lanes, each a chain of features (gap 18-28 m, lanes staggered); returns the p-length used
@@ -1921,7 +1964,7 @@ function railSetup(p, w, depth) {
   let end = p;
   xs.forEach((x0, i) => {
     let cur = p + 30 + rng() * 22 + i * 4; x0 += (rng() - .5) * 1.2;
-    while (cur < p + depth) { const [kind, len, o] = pickSpec(w), f = addRail(x0, cur, len, kind, o); cur += len + 18 + rng() * 10; end = Math.max(end, f.p0 + f.len); }
+    while (cur < p + depth) { const [kind, len, o] = pickSpec(w), f = addRail(x0, cur, len, kind, o); cur += len + 9 + rng() * 7; end = Math.max(end, f.p0 + f.len); }
   });
   return end - p + 14;
 }
@@ -1966,7 +2009,7 @@ const SECS = {
     return Math.max(q1 + s1.len, q2 + s2.len) - p + 30;
   },
   pipe: p => { const lead = 36, len = 190; addPipe(0, p + lead, len); return lead + len + 30; },
-  railjump: p => { const x = (rng() - .5) * 8, k = cfg.big ? 'm' : 's', q = p + 30 + KSIZES[k].run, s = addKicker(x, q, k); const [kind, len, o] = pickSpec({ rail: 1, box: 0, tube: 0 }), r = addRail(x, q + s.len + 10, Math.min(len, 36), kind, o); return r.p0 + r.len + 30 - p; },
+  railjump: p => { const x = (rng() - .5) * 8, k = cfg.big ? 'm' : 's', q = p + 30 + KSIZES[k].run, s = addKicker(x, q, k); const [kind, len, o] = pickSpec({ rail: 1, box: 0, tube: 0 }), r = addRail(x, q + s.len + 10, len, kind, o); return r.p0 + r.len + 30 - p; },
 };
 const SECW = { boxes: 12, rails: 12.5, railsB: 13.5, railsC: 13.5, jumpsA: 12.5, jumpsB: 19.3, bigline: 19.7, hip: 15.5, railjump: 11.5, pipe: 13.5 }; // half-width each section needs
 const SECA = { jumpsB: 2.2, bigline: 2.4, hip: 1 }; // extra width for the XL kickers of the Big Air park
@@ -1996,42 +2039,185 @@ function worldZoneName(p) { return p >= WB ? 'Pulverstadt' : p >= WA ? 'Ortseinf
 // --- Phase 9: main gondola. Valley station at the end of the town (plaza, hall with a gate, end wall), top station at the upper end of the cable.
 const GL = 560; // length of the main gondola line (m)
 let _stMat = null;
-function sbox(x0, x1, p0, p1, ya, yb, xs = 0) { // box in world coordinates that follows the street gradient: heights ya..yb above the street surface
-  const g = new THREE.BoxGeometry(x1 - x0, 1, p1 - p0, 1, 1, 8), a = g.attributes.position, xc = (x0 + x1) / 2 + xs, pc = (p0 + p1) / 2;
-  for (let i = 0; i < a.count; i++) { const p = pc - a.getZ(i); a.setXYZ(i, a.getX(i) + xc, baseY(p) + (a.getY(i) > 0 ? yb : ya), a.getZ(i) - pc); }
+/* ---------- Phase 15: stations (entrance funnel + valley station, top station, exit portal hall, rotating bullwheel) ---------- */
+var STM = null, STN = { spin: [], tex: {} }; // var: applyTheme() may run before this block (hoisted)
+function stm() { // shared materials (created on first use)
+  if (STM) return STM;
+  const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const gtex = (() => { const c = cv(64, 64), g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.4, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const ntex = (() => { const c = cv(64, 64), g = c.getContext('2d'); g.strokeStyle = '#ff7a1a'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 0); g.lineTo(64, 64); g.moveTo(64, 0); g.lineTo(0, 64); g.moveTo(-32, 32); g.lineTo(32, 96); g.moveTo(32, -32); g.lineTo(96, 32); g.moveTo(32, 96); g.lineTo(96, 32); g.moveTo(-32, 32); g.lineTo(32, -32); g.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+  STM = {
+    stat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .15 }),
+    light: new THREE.MeshBasicMaterial({ vertexColors: true }),
+    glow: new THREE.MeshBasicMaterial({ map: gtex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }),
+    glass: new THREE.MeshStandardMaterial({ color: 0xa9d6ee, roughness: .1, metalness: .35, transparent: true, opacity: .4, depthWrite: false, envMapIntensity: 1.3, emissive: 0xffd48a, emissiveIntensity: 0 }),
+    net: new THREE.MeshLambertMaterial({ map: ntex, alphaTest: .5, side: THREE.DoubleSide }),
+    lane: new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }),
+    flag: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })
+  };
+  stationTheme(); return STM;
+}
+function stationTheme() { if (!STM) return; STM.light.color.set(NIGHT ? 0xffffff : 0xc4cbd2); STM.glow.visible = NIGHT; STM.glass.emissiveIntensity = NIGHT ? .9 : 0; STM.glass.opacity = NIGHT ? .55 : .4; }
+function sigTex(key, w, h, o) { // lit sign board (canvas): gradient, white frame, headline + sub line, optional gondola glyph / arrow
+  if (STN.tex[key]) return STN.tex[key];
+  const W = w / h > 6 ? 2048 : 1024, H = Math.round(W * h / w), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, o.c1 || '#2a6fd0'); gr.addColorStop(1, o.c2 || '#143a6b'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#fff'; g.lineWidth = H * .045; g.strokeRect(H * .08, H * .08, W - H * .16, H - H * .16);
+  const L = o.icon ? H * 1.05 : H * .2, R = o.arrow ? W - H * .95 : W - H * .2, cx = (L + R) / 2, mw = (R - L) * .94, sub = !!o.sub;
+  g.textBaseline = 'middle'; g.textAlign = 'center'; let fs = H * (sub ? .42 : .52); g.font = 'bold ' + fs + 'px sans-serif'; const tw = g.measureText(o.l1).width; if (tw > mw) { fs *= mw / tw; g.font = 'bold ' + fs + 'px sans-serif'; }
+  g.fillStyle = '#fff'; g.fillText(o.l1, cx, H * (sub ? .4 : .52));
+  if (sub) { let f2 = H * .2; g.font = 'bold ' + f2 + 'px sans-serif'; const w2 = g.measureText(o.sub).width; if (w2 > mw) { f2 *= mw / w2; g.font = 'bold ' + f2 + 'px sans-serif'; } g.fillStyle = o.sc || '#ffd88a'; g.fillText(o.sub, cx, H * .76); }
+  if (o.icon) { const ix = H * .6, iy = H * .5; g.strokeStyle = '#fff'; g.lineWidth = H * .035; g.beginPath(); g.moveTo(ix - H * .36, iy - H * .3); g.lineTo(ix + H * .36, iy - H * .3); g.moveTo(ix, iy - H * .3); g.lineTo(ix, iy - H * .12); g.stroke(); g.fillStyle = '#ff8a1e'; g.fillRect(ix - H * .21, iy - H * .12, H * .42, H * .3); g.fillStyle = '#bfe6ff'; g.fillRect(ix - H * .16, iy - H * .06, H * .32, H * .14); }
+  if (o.arrow) { const ax = W - H * .6, ay = H / 2; g.fillStyle = '#ffb02e'; g.beginPath(); g.moveTo(ax - H * .3, ay - H * .14); g.lineTo(ax + H * .02, ay - H * .14); g.lineTo(ax + H * .02, ay - H * .3); g.lineTo(ax + H * .34, ay); g.lineTo(ax + H * .02, ay + H * .3); g.lineTo(ax + H * .02, ay + H * .14); g.lineTo(ax - H * .3, ay + H * .14); g.closePath(); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return STN.tex[key] = t;
+}
+function clockTex() {
+  if (STN.tex.clock) return STN.tex.clock;
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#143a6b'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#f4f1e6'; g.beginPath(); g.arc(128, 128, 116, 0, 7); g.fill(); g.strokeStyle = '#c99a2e'; g.lineWidth = 9; g.stroke();
+  g.strokeStyle = '#23272e'; g.lineCap = 'round'; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, r0 = k % 3 ? 92 : 82; g.lineWidth = k % 3 ? 4 : 8; g.beginPath(); g.moveTo(128 + Math.sin(a) * r0, 128 - Math.cos(a) * r0); g.lineTo(128 + Math.sin(a) * 104, 128 - Math.cos(a) * 104); g.stroke(); }
+  g.lineWidth = 10; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.sin(-1.05) * 56, 128 - Math.cos(-1.05) * 56); g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.sin(.9) * 86, 128 - Math.cos(.9) * 86); g.stroke();
+  g.fillStyle = '#c99a2e'; g.beginPath(); g.arc(128, 128, 8, 0, 7); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return STN.tex.clock = t;
+}
+// tiny geometry builder for flat decals / nets / pennants (non-indexed, vertex colours, optional uv)
+const _gc = new THREE.Color();
+function GB() { return { pos: [], col: [], uv: [] }; }
+function gq(G, a, b, c, d, nrm, hex, uv) { // quad facing nrm
+  const ex = b[0] - a[0], ey = b[1] - a[1], ez = b[2] - a[2], fx = c[0] - a[0], fy = c[1] - a[1], fz = c[2] - a[2];
+  const fl = (ey * fz - ez * fy) * nrm[0] + (ez * fx - ex * fz) * nrm[1] + (ex * fy - ey * fx) * nrm[2] < 0, PP = fl ? [a, c, b, a, d, c] : [a, b, c, a, c, d], ui = fl ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3], U = uv || [[0, 0], [1, 0], [1, 1], [0, 1]];
+  _gc.set(hex); for (let i = 0; i < 6; i++) { const p = PP[i]; G.pos.push(p[0], p[1], p[2]); G.col.push(_gc.r, _gc.g, _gc.b); G.uv.push(U[ui[i]][0], U[ui[i]][1]); }
+}
+function gtri(G, a, b, c, nrm, hex) { // triangle facing nrm (nrm null = as given)
+  const fl = nrm && ((b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1])) * nrm[0] + ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2])) * nrm[1] + ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) * nrm[2] < 0;
+  _gc.set(hex); for (const p of fl ? [a, c, b] : [a, b, c]) { G.pos.push(p[0], p[1], p[2]); G.col.push(_gc.r, _gc.g, _gc.b); G.uv.push(0, 0); }
+}
+function gfin(G) { if (!G.pos.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(G.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(G.col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(G.uv, 2)); g.computeVertexNormals(); return g; }
+const gY = (x, p, dy) => [x, baseY(p) + dy, -p];
+function gstrip(G, fa, fb, q0, q1, dy, hex, V, step = 4) { // ground band between the lateral curves fa(q)..fb(q), q = p - V
+  const n = Math.max(1, Math.ceil((q1 - q0) / step));
+  for (let i = 0; i < n; i++) { const qa = q0 + (q1 - q0) * i / n, qb = q0 + (q1 - q0) * (i + 1) / n; gq(G, gY(fa(qa), V + qa, dy), gY(fb(qa), V + qa, dy), gY(fb(qb), V + qb, dy), gY(fa(qb), V + qb, dy), [0, 1, 0], hex); }
+}
+function glowQ(G, x0, x1, p0, p1, hex) { gq(G, gY(x0, p0, .07), gY(x1, p0, .07), gY(x1, p1, .07), gY(x0, p1, .07), [0, 1, 0], hex); }
+function beam3(A, B, t) { const d = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]), L = d.length(), g = new THREE.BoxGeometry(t, t, L); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.normalize())); g.translate((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2); return g; }
+function abox(x0, x1, pa, pb, ya, yb, xs = 0) { return new THREE.BoxGeometry(x1 - x0, yb - ya, Math.abs(pb - pa)).translate((x0 + x1) / 2 + xs, (ya + yb) / 2, -(pa + pb) / 2); } // box with absolute heights
+function makeWheel(R = 1.3) { // gondola bullwheel (horizontal, spins around y): tyre, orange flanges, spokes, hub
+  const P = [], add = (g, c) => P.push(colored(g, c));
+  add(new THREE.TorusGeometry(R, .17, 8, 28).rotateX(Math.PI / 2), 0x20242a);
+  add(new THREE.CylinderGeometry(R + .35, R + .35, .12, 28).translate(0, .26, 0), 0xff8a1e); add(new THREE.CylinderGeometry(R + .35, R + .35, .12, 28).translate(0, -.26, 0), 0xff8a1e);
+  for (let k = 0; k < 6; k++) add(new THREE.BoxGeometry(R * 2, .1, .16).rotateY(k * Math.PI / 6).translate(0, .33, 0), 0x39414a);
+  add(new THREE.CylinderGeometry(.32, .32, .8, 12), 0xcfd6dd);
+  const m = new THREE.Mesh(mergeGeometries(P, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .5 })); m.castShadow = true; return m;
+}
+function addWheel(parent, x, y, z) { const w = makeWheel(); w.position.set(x, y, z); parent.add(w); STN.spin.push(w); return w; }
+function cabinG(x, y, z, col) { // hanging gondola cabin (origin = grip on the cable)
+  const P = [], c = (w, h, l, cx, cy, cz, cc) => P.push(colored(new THREE.BoxGeometry(w, h, l).translate(cx, cy, cz), cc));
+  c(.14, 1.05, .14, 0, -.52, 0, 0x6c7480); c(2.1, .22, 1.9, 0, -1.16, 0, 0x2a2e36); c(2.0, 1.9, 1.8, 0, -2.2, 0, col); c(2.04, .95, 1.84, 0, -1.95, 0, 0xaed4ec); c(2.0, .14, 1.8, 0, -3.2, 0, 0x2a2e36);
+  return mergeGeometries(P, false).translate(x, y, z);
+}
+function sbox(x0, x1, p0, p1, ya, yb, xs = 0, tl = null) { // box in world coordinates that follows the street gradient: heights ya..yb above the street surface (tl(x): extra height per local x = sloped slabs)
+  const g = new THREE.BoxGeometry(x1 - x0, 1, p1 - p0, 1, 1, 8), a = g.attributes.position, xm = (x0 + x1) / 2, xc = xm + xs, pc = (p0 + p1) / 2;
+  for (let i = 0; i < a.count; i++) { const p = pc - a.getZ(i); a.setXYZ(i, a.getX(i) + xc, baseY(p) + (a.getY(i) > 0 ? yb : ya) + (tl ? tl(a.getX(i) + xm) : 0), a.getZ(i) - pc); }
   a.needsUpdate = true; return g;
 }
-function stationGroup(o) { // station hall: roof with canopy, gate in the street-side wall (da..db), lintel with sign, window strips; walls optional (the valley station uses solid blocks)
-  const { xin, dir, p0, p1, da, db, H } = o, xout = xin + dir * o.w, xs = o.xs || 0, lo = Math.min(xin, xout), hi = Math.max(xin, xout), parts = [];
-  const add = (g, c) => parts.push(colored(g, c)), e0 = o.open === 'p0' ? 4 : 0, e1 = o.open === 'p1' ? 4 : 0, q0 = p0 - e0 - .6, q1 = p1 + e1 + .6;
-  const cx0 = dir > 0 ? xin - 4 : lo, cx1 = dir > 0 ? hi : xin + 4, ix0 = cx0 + .8, ix1 = cx1 - .8;
-  add(sbox(cx0, cx1, q0, q1, H, H + .55, xs), 0xdde4ec); add(sbox(ix0, ix1, q0 + .8, q1 - .8, H + .55, H + .85, xs), 0x2a7bff);
-  { // Phase 11: snow load on the roof (stepped drift), snow on the blue rim, icicles under the street-side eave
-    const ex = dir > 0 ? cx0 : cx1;
-    add(sbox(cx0 + .05, cx1 - .05, q0 + .05, q1 - .05, H + .5, H + .78, xs), 0xf3f7fb);
-    add(sbox(ix0 + .6, ix1 - .6, q0 + 1.6, q1 - 1.6, H + .78, H + 1.15, xs), 0xffffff);
-    add(sbox(ix0 + 2, ix1 - 2, q0 + 3.2, q1 - 3.2, H + 1.15, H + 1.4, xs), 0xfbfdff);
-    add(sbox(ex - .5, ex + .5, q0 - .15, q1 + .15, H + .45, H + .68, xs), 0xf7fafd); // cornice overhang
-    const ic = [], rr = rndSeed(77);
-    for (let q = q0 + .6; q < q1 - .4; q += .55 + rr() * .7) { const L = .35 + rr() * .9, c = new THREE.ConeGeometry(.06 + rr() * .03, L, 5); c.rotateX(Math.PI); c.translate(ex + dir * (.12 + rr() * .1) + xs, baseY(q) + H - L / 2 + .02, -q); ic.push(colored(c, 0xe2f0fb)); }
-    for (const g of ic) parts.push(g);
+function icicles(L, ex, q0, q1, H, xs, dir) { const rr = rndSeed(77); for (let q = q0 + .6; q < q1 - .4; q += .55 + rr() * .7) { const l = .35 + rr() * .9, c = new THREE.ConeGeometry(.06 + rr() * .03, l, 5); c.rotateX(Math.PI); c.translate(ex + dir * (.12 + rr() * .1) + xs, baseY(q) + H - l / 2 + .02, -q); L.push(colored(c, 0xe2f0fb)); } }
+function stMeshes(g, S, Lt, Gl, Gw) { // add the merged parts of a station group
+  const M = stm(), m = new THREE.Mesh(mergeGeometries(S, false), M.stat); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; g.add(m);
+  if (Lt.length) { const l = new THREE.Mesh(mergeGeometries(Lt, false), M.light); l.frustumCulled = false; g.add(l); }
+  if (Gl.length) { const gl = new THREE.Mesh(mergeGeometries(Gl, false), M.glass); gl.renderOrder = 1; gl.frustumCulled = false; g.add(gl); }
+  const gg = gfin(Gw); if (gg) { const w = new THREE.Mesh(gg, M.glow); w.renderOrder = 2; w.frustumCulled = false; g.add(w); }
+}
+function signPlane(g, key, w, h, o, x, y, z, ry) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: sigTex(key, w, h, o) })); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; }
+
+// station hall (valley station / top station), street-side wall at x = xin (hall spans xin .. xin+w); gate in the wall between p = da..db. Timber/stone/glass, big canopy reaching out over the entrance, lit billboard, ticket gates, bullwheel arm, clock tower in the town.
+function stationGroup(o) {
+  const { p0, p1, da, db, H, xin } = o, xs = o.xs || 0, xout = xin + o.w, Y = o.yl || 0, S = [], Lt = [], Gl = [], Gw = GB(), g = new THREE.Group(), pc = (da + db) / 2, Hr = H + 3.2, ex = xin - 1.6, q0 = p0 - .6, q1 = p1 + .6;
+  const wt = (tl) => tl ? (x => tl(x) + Y) : (Y ? (() => Y) : null);
+  const add = (gm, c) => S.push(colored(gm, c)), lit = (gm, c) => Lt.push(colored(gm, c)), bx = (x0, x1, a, b, y0, y1, c, tl) => add(sbox(x0, x1, a, b, y0, y1, xs, wt(tl)), c), lx = (x0, x1, a, b, y0, y1, c, tl) => lit(sbox(x0, x1, a, b, y0, y1, xs, wt(tl)), c);
+  // roof: slab with blue underside, stepped snow load, cornice + icicles at the street side
+  bx(ex, xout + .8, q0, q1, Hr, Hr + .5, 0xdde4ec); bx(ex, xout + .8, q0, q1, Hr - .35, Hr, 0xb8946a);
+  bx(ex + .1, xout + .7, q0 + .1, q1 - .1, Hr + .5, Hr + .78, 0xf3f7fb); bx(xin + 1.2, xout - .6, q0 + 1.5, q1 - 1.5, Hr + .78, Hr + 1.18, 0xffffff); bx(xin + 3.2, xout - 2.6, q0 + 3.2, q1 - 3.2, Hr + 1.18, Hr + 1.45, 0xfbfdff);
+  bx(ex - .5, ex + .5, q0 - .15, q1 + .15, Hr + .45, Hr + .68, 0xf7fafd); { const I = []; icicles(I, ex, q0, q1, Hr - .35 + Y, xs, 1); for (const c of I) S.push(c); }
+  // glass clerestory with timber mullions
+  Gl.push(sbox(xin + .1, xin + .22, p0 + .4, p1 - .4, H + Y, Hr + Y, xs)); Gl.push(sbox(xout - .22, xout - .1, p0 + .4, p1 - .4, H + Y, Hr + Y, xs)); Gl.push(sbox(xin + .1, xout - .1, p0 + .4, p0 + .52, H + Y, Hr + Y, xs)); Gl.push(sbox(xin + .1, xout - .1, p1 - .52, p1 - .4, H + Y, Hr + Y, xs));
+  { const n = 12, st = (p1 - p0 - .8) / n; for (let k = 0; k <= n; k++) { const q = p0 + .4 + k * st; bx(xin, xin + .45, q - .12, q + .12, H, Hr, 0x5b3a22); bx(xout - .45, xout, q - .12, q + .12, H, Hr, 0x5b3a22); } for (let k = 0; k <= 6; k++) { const x = xin + k * (o.w / 6); bx(x - .12, x + .12, p0 + .3, p0 + .6, H, Hr, 0x5b3a22); bx(x - .12, x + .12, p1 - .6, p1 - .3, H, Hr, 0x5b3a22); } bx(xin, xout, q0 + .3, q1 - .3, H, H + .35, 0x6b4426); }
+  // interior: timber beams + light bars under the ceiling
+  for (let q = p0 + 2; q < p1; q += 5) bx(xin + .4, xout - .4, q, q + .35, Hr - .75, Hr - .35, 0x6b4426);
+  for (const x of [xin + 6, xin + 14, xin + 22]) for (let q = p0 + 5; q < p1 - 3; q += 10) { lx(x - .3, x + .3, q - 2.5, q + 2.5, Hr - .46, Hr - .34, 0xfff0c8); glowQ(Gw, x - 4, x + 4, q - 5, q + 5, 0x6a5a3a); }
+  // street-side wall: stone plinth, timber cladding with joints, eave beam; gate pillars; blue header with trim and light strip
+  const side = (a, b) => { bx(xin - .5, xin, a, b, -.6, 1.4, 0x8d949b); bx(xin - .3, xin, a, b, 1.4, H - 1.0, 0x8a5a33); for (let q = a + .6; q < b - .3; q += 1.1) bx(xin - .36, xin - .3, q, q + .07, 1.4, H - 1.0, 0x5e3b20); bx(xin - .5, xin, a, b, H - 1.0, H, 0x6b4426); };
+  side(p0, da - 1.7); side(db + 1.7, p1);
+  for (const [a, b] of [[da - 1.7, da], [db, db + 1.7]]) { bx(xin - 1.0, xin, a, b, -.6, H - .4, 0x9aa1a8); bx(xin - 1.05, xin, a, b, 3.2, 3.5, 0x6d747b); bx(xin - 1.3, xin + .1, a - .1, b + .1, H - 1.2, H - .4, 0x6b4426); lx(xin - 1.06, xin - 1.0, a + .3, b - .3, 1.0, 3.0, 0xfff0c8); }
+  bx(xin - .6, xin + 2, da, db, 5.2, H, 0x1e4f8f); bx(xin - .62, xin - .5, da, db, 5.2, 5.5, 0xffb02e); lx(xin - .5, xin - .3, da + .5, db - .5, 5.05, 5.2, 0xfff3d0);
+  if (o.walls) { const wl = (a, b, c, d, y0, y1, cc) => bx(a, b, c, d, y0, y1, cc); wl(xin, xin + 2, p0, da - 1.7, -6, H, 0xcfc8ba); wl(xin, xin + 2, db + 1.7, p1, -6, H, 0xcfc8ba); wl(xout - 2, xout, p0, p1, -6, H, 0xcfc8ba); if (o.open !== 'p1') wl(xin, xout, p1 - 2, p1, -6, H, 0xcfc8ba); if (o.open !== 'p0') wl(xin, xout, p0, p0 + 2, -6, H, 0xcfc8ba); }
+  else { bx(xout - .6, xout, p0, p1, -3, H, 0xcfc8ba); bx(xout - .7, xout - .5, p0 + 1, p1 - 1, 5.6, 8.2, 0xdde4ec); } // far wall (decor; the solid blocks are separate)
+  // canopy: sloped slab reaching 12.5 m out over the entrance with blue fascia, braces, light strips and bulbs
+  const cx0 = xin - 12.5, tl = x => -.9 * Math.min(1, Math.max(0, (xin - x) / 12.5)), ca = da - 6, cb = db + 6;
+  bx(cx0, xin, ca, cb, H - 1.2, H - .75, 0xdde4ec, tl); bx(cx0 + .1, xin - .1, ca + .2, cb - .2, H - .75, H - .45, 0xf7fafd, tl); bx(cx0, cx0 + .45, ca, cb, H - 2.0, H - .45, 0x2a7bff, tl);
+  for (let k = 0; k < 6; k++) { const q = da + 1 + k * (db - da - 2) / 5; S.push(colored(beam3([xin + xs, baseY(q) + Y + H - 5.4, -q], [cx0 + 1.2 + xs, baseY(q) + Y + H - 2.1, -q], .3), 0x6b4426)); }
+  for (const x of [xin - 3, xin - 6.5, xin - 10]) lx(x - .12, x + .12, ca + 1.5, cb - 1.5, H - 1.27, H - 1.2, 0xfff0c8, tl);
+  for (let q = ca + .8; q < cb - .5; q += 1.5) lx(cx0 - .08, cx0, q, q + .3, H - 2.1, H - 1.88, 0xfff0c8, tl);
+  glowQ(Gw, cx0 - 6, xin, da - 3, db + 3, 0x6a5430); glowQ(Gw, cx0 - 12, cx0 - 1, da, db, 0x24406e);
+  { const bxw = cx0 + 1.3; bx(bxw - .2, bxw + .2, da - .5, db + .5, H - 1.6, H + 2.1, 0x143a6b); for (let q = da - .3; q <= db + .1; q += 1.6) lx(bxw - .3, bxw - .06, q, q + .3, H + 2.15, H + 2.45, 0xfff0c8); }
+  if (o.gates) for (let k = 0; k < 6; k++) { const q = da + 1.2 + k * (db - da - 2.4) / 5; bx(xin + 3.0, xin + 3.8, q - .3, q + .3, 0, 1.15, 0x3b434d); lx(xin + 3.0, xin + 3.8, q - .12, q + .12, 1.15, 1.25, 0x3be16a); bx(xin + 3.0, xin + 3.8, q + .3, q + 1.0, .85, .95, 0xffb02e); }
+  if (o.wheel) { // arm from the back wall to the bullwheel + a column near the wall
+    const wh = o.wheel, back = o.open === 'p0' ? p1 : p0, sg = back > wh.p ? 1 : -1;
+    S.push(colored(abox(wh.x - .45, wh.x + .45, wh.p, back - sg * .6, wh.y + .55, wh.y + 1.2, xs), 0x4a525c)); S.push(colored(abox(wh.x - .6, wh.x + .6, back - sg * 1.7, back - sg * .5, baseY(back) - 1 + Y, wh.y + 1.2, xs), 0x4a525c)); S.push(colored(abox(wh.x - .7, wh.x + .7, back - sg * 1.9, back - sg * 1.0, wh.y - .3, wh.y + .6, xs), 0xff8a1e));
   }
-  const wl = (a, b, c, d, y0, y1, col) => add(sbox(Math.min(a, b), Math.max(a, b), c, d, y0, y1, xs), col);
-  if (o.walls) {
-    wl(xin, xin + dir * 2, p0, da, -6, H, 0xcfc8ba); wl(xin, xin + dir * 2, db, p1, -6, H, 0xcfc8ba);
-    wl(xout - dir * 2, xout, p0, p1, -6, H, 0xcfc8ba);
-    if (o.open !== 'p1') wl(lo, hi, p1 - 2, p1, -6, H, 0xcfc8ba);
-    if (o.open !== 'p0') wl(lo, hi, p0, p0 + 2, -6, H, 0xcfc8ba);
+  if (!o.top) { // tower on the roof: clock tower (town) / lookout lantern (park)
+    const tx0 = xin + 1.0, tx1 = tx0 + 6.4, ta = p0 + 2, tb = ta + 6.4, town = !!o.town, shaft = town ? 0xcdb999 : 0x8a5a33, cxm = (tx0 + tx1) / 2 + xs, cpm = (ta + tb) / 2;
+    bx(tx0, tx1, ta, tb, Hr + .4, Hr + 11, shaft); bx(tx0 - .4, tx1 + .4, ta - .4, tb + .4, Hr + 11, Hr + 11.6, 0xdde4ec); bx(tx0 + .8, tx1 - .8, ta + .8, tb - .8, Hr + 11.6, Hr + 13.2, 0xb59f80); bx(tx0 - .25, tx1 + .25, ta - .25, tb + .25, Hr + .5, Hr + 1.1, 0x6d747b);
+    S.push(colored(new THREE.ConeGeometry(5.3, 4.4, 4).rotateY(Math.PI / 4).translate(cxm, baseY(cpm) + Y + Hr + 15.4, -cpm), 0x7a3b2e)); S.push(colored(new THREE.ConeGeometry(4.7, .9, 4).rotateY(Math.PI / 4).translate(cxm, baseY(cpm) + Y + Hr + 14.0, -cpm), 0xf4f7fb)); S.push(colored(new THREE.ConeGeometry(.14, 2.4, 6).translate(cxm, baseY(cpm) + Y + Hr + 18.8, -cpm), 0xc99a2e));
+    const fy = baseY(cpm) + Y + Hr + 6.2, fm = town ? new THREE.MeshBasicMaterial({ map: clockTex() }) : new THREE.MeshBasicMaterial({ map: sigTex('twr', 4.4, 4.4, { l1: 'LIFT', sub: 'GONDEL', icon: false, c1: '#2a6fd0', c2: '#143a6b' }) });
+    for (const [px, pz, ry] of [[tx0 - .03 + xs, -cpm, -Math.PI / 2], [cxm, -(ta - .03), 0]]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4), fm); f.position.set(px, fy, pz); f.rotation.y = ry; g.add(f); }
+    glowQ(Gw, tx0 - 8, tx0 + 1, ta - 8, ta + 2, 0x303a2a);
   }
-  wl(xin, xin + dir * 2, da, db, 5.2, H, 0xdde4ec); // lintel above the gate
-  wl(xin - dir * .5, xin + dir * .3, da - .7, da, 0, 5.2, 0x2a7bff); wl(xin - dir * .5, xin + dir * .3, db, db + .7, 0, 5.2, 0x2a7bff); // gate posts
-  wl(xin - dir * .07, xin, p0 + 1, da - 1, 2.2, 4.4, 0x9fd0ea); wl(xin - dir * .07, xin, db + 1, p1 - 1, 2.2, 4.4, 0x9fd0ea); // window strips
-  if (!_stMat) _stMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .15 });
-  const g = new THREE.Group(), m = new THREE.Mesh(mergeGeometries(parts, false), _stMat); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; g.add(m);
-  const sgW = o.signW || 10.5, sgH = o.signW ? 2.6 : 1.5, sg = new THREE.Mesh(new THREE.PlaneGeometry(sgW, sgH), new THREE.MeshBasicMaterial({ map: textTex(o.label, '#1e4f8f', '#fff', Math.round(sgW / sgH * 144), 144) })), pc = (da + db) / 2;
-  sg.position.set(xin - dir * .12 + xs, baseY(pc) + (o.signW ? 7.0 : 7.1), -pc); sg.rotation.y = dir > 0 ? -Math.PI / 2 : Math.PI / 2; g.add(sg);
+  stMeshes(g, S, Lt, Gl, Gw);
+  const bxw = cx0 + 1.3, sw = db - da + 1, lab = o.label;
+  signPlane(g, 'sb:' + lab + sw, sw, 3.3, { l1: lab, sub: o.sub, icon: true, arrow: !!o.arrow }, bxw - .22 + xs, baseY(pc) + Y + H + .25, -pc, -Math.PI / 2);
+  signPlane(g, 'hd:' + lab, db - da - 1.5, 1.8, { l1: o.top ? 'AUSSTIEG' : 'EINGANG', c1: '#1c7d46', c2: '#0e4a28' }, xin - .66 + xs, baseY(pc) + Y + 6.45, -pc, -Math.PI / 2);
   g.userData.own = true; return g;
 }
+// entrance funnel in front of the valley station: arch with lit sign on the piste, converging fence lines with pennants, lane with chevrons and turn-in arrows, lamps, hazard threshold, platform
+function funnelGroup(town) {
+  const M = stm(), V = VEP, S = [], Lt = [], Ln = GB(), Fl = GB(), Nt = GB(), Gw = GB(), g = new THREE.Group();
+  const add = (gm, c) => S.push(colored(gm, c)), lit = (gm, c) => Lt.push(colored(gm, c)), post = (x, p, h, w, c) => add(sbox(x - w / 2, x + w / 2, p - w / 2, p + w / 2, -.35, h), c);
+  const Lx = q => q >= -5 ? 10 : -9 + 19 * sm((q + 85) / 80), Rx = q => q >= -5 ? 22 : 10 + 12 * sm((q + 85) / 80), Cx = q => (Lx(q) + Rx(q)) / 2, PEN = [0x2a7bff, 0xffffff, 0xff8a1e, 0x2fbf5a];
+  const line = (fx, q0, q1, o) => {
+    const n = Math.max(1, Math.round((q1 - q0) / 7)), pts = [];
+    for (let i = 0; i <= n; i++) { const q = q0 + (q1 - q0) * i / n, x = fx(q), p = V + q; pts.push([x, baseY(p), -p, q]);
+      if (town) { post(x, p, 1.0, .32, 0x2f353d); add(sbox(x - .2, x + .2, p - .2, p + .2, 1.0, 1.12), 0xf3f5f7); lit(sbox(x - .1, x + .1, p - .1, p + .1, 1.12, 1.2), 0xffe6b0); } else post(x, p, 2.5, .16, i % 2 ? 0xff7a1a : 0x2b2f36); }
+    for (let i = 0; i < n; i++) { const a = pts[i], b = pts[i + 1], len = Math.hypot(b[0] - a[0], b[2] - a[2]);
+      if (o.net && !town) gq(Nt, [a[0], a[1] + .3, a[2]], [b[0], b[1] + .3, b[2]], [b[0], b[1] + 1.6, b[2]], [a[0], a[1] + 1.6, a[2]], [1, 0, 0], 0xffffff, [[0, 0], [len / 1.3, 0], [len / 1.3, 1], [0, 1]]);
+      if (b[3] <= o.flagTo + .01) for (let k = 0; k < 5; k++) { const t0 = (k + .12) / 5, t1 = (k + .88) / 5, tm = (k + .5) / 5, pt = (t, dy) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + (town ? 1.9 : 2.55) - .22 * Math.sin(Math.PI * t) + dy, a[2] + (b[2] - a[2]) * t]; gtri(Fl, pt(t0, 0), pt(t1, 0), pt(tm, -.7), null, PEN[(i + k) % 4]); }
+    }
+  };
+  line(Lx, -85, 64, { net: true, flagTo: -5 }); line(Rx, -85, -5, { net: true, flagTo: -5 });
+  // lane + markings
+  gstrip(Ln, Lx, Rx, -85, 64, .035, town ? 0xc9c2b6 : 0xb3d2ec, V); gstrip(Ln, q => Lx(q) + .2, q => Lx(q) + .55, -85, 64, .05, town ? 0xe9edf1 : 0xff7a1a, V); gstrip(Ln, q => Rx(q) - .55, q => Rx(q) - .2, -85, 64, .05, town ? 0xe9edf1 : 0xff7a1a, V);
+  const A = (x, qq) => gY(x, V + qq, .06), WH = 0xf4f8fc;
+  for (let q = -80; q < 27; q += 9) { const xc = Cx(q), h = Math.min(2.6, (Rx(q) - Lx(q)) / 2 - 1.1), dq = h * .9; gq(Ln, A(xc - h, q), A(xc - h + .75, q), A(xc + .375, q + dq), A(xc - .375, q + dq), [0, 1, 0], WH); gq(Ln, A(xc + h - .75, q), A(xc + h, q), A(xc + .375, q + dq), A(xc - .375, q + dq), [0, 1, 0], WH); }
+  for (const q of [34, 44.5, 55]) { gq(Ln, A(11.3, q - .5), A(17.2, q - .5), A(17.2, q + .5), A(11.3, q + .5), [0, 1, 0], WH); gtri(Ln, A(17.0, q - 1.8), A(20.6, q), A(17.0, q + 1.8), [0, 1, 0], WH); }
+  for (let q = 30, k = 0; q < 59.9; q += 1.5, k++) gq(Ln, A(20.5, q), A(21.9, q), A(21.9, q + 1.5), A(20.5, q + 1.5), [0, 1, 0], k % 2 ? 0x20242a : 0xf2c230);
+  gstrip(Ln, () => 22, () => 49.4, 27, 66, .035, 0x808b97, V); gstrip(Ln, () => 22.15, () => 22.55, 27, 66, .05, 0xf2c230, V);
+  for (const x of [28, 36, 44]) gstrip(Ln, () => x - .15, () => x + .15, 27.5, 65.5, .05, 0x6e7a86, V);
+  // lamps along the left line (+ light pools at night)
+  for (let q = -70; q < 60; q += 21) { const x = Lx(q) - .8, p = V + q; post(x, p, 5.2, .16, 0x4a525c); add(sbox(x, x + .95, p - .06, p + .06, 5.1, 5.22), 0x4a525c); lit(sbox(x + .75, x + 1.35, p - .16, p + .16, 4.98, 5.1), 0xfff0c8); glowQ(Gw, x - 3, x + 6, p - 6, p + 6, 0x7a6038); }
+  // arch over the funnel mouth on the piste: two posts, lit sign board, bulbs
+  { const p = V - 85, xa = -10.0, xb = 11.0; for (const x of [xa, xb]) { post(x, p, 7.4, .5, 0x1e4f8f); add(sbox(x - .6, x + .6, p - .6, p + .6, -.35, .5), 0x8d949b); }
+    add(sbox(xa - .4, xb + .4, p - .22, p + .22, 5.2, 7.8), 0x143a6b); add(sbox(xa - .5, xb + .5, p - .3, p + .3, 7.8, 8.05), 0xf3f7fb); for (let x = xa; x <= xb; x += 1.5) lit(sbox(x, x + .3, p - .1, p + .1, 8.08, 8.38), 0xfff0c8);
+    glowQ(Gw, xa - 4, xb + 4, p - 10, p + 4, 0x2c4c82);
+    const sw = xb - xa + .4, key = 'arch' + (town ? 't' : 'p'); for (const [dz, ry] of [[.23, 0], [-.23, Math.PI]]) signPlane(g, key, sw, 2.4, { l1: 'TALSTATION', sub: 'Gondelbahn  -  85 m', icon: true, arrow: true }, (xa + xb) / 2, baseY(p) + 6.5, -p + dz, ry); }
+  // pennant flagpoles at the canopy ends
+  for (const q of [24, 66]) { const x = 9.2, p = V + q; post(x, p, 7.2, .2, 0x4a525c); const y = baseY(p) + 7.0; gq(Fl, [x, y, -p], [x, y, -(p + 2.8)], [x, y - 1.0, -(p + 2.8)], [x, y - 1.0, -p], [1, 0, 0], 0x2a7bff); gq(Fl, [x, y - 1.0, -p], [x, y - 1.0, -(p + 2.8)], [x, y - 2.0, -(p + 2.8)], [x, y - 2.0, -p], [1, 0, 0], 0xffffff); }
+  // vertical banners on the left line
+  for (let q = -64, k = 0; q < 0; q += 21, k++) { const x = Lx(q) + 1.1, p = V + q, y = baseY(p); post(x, p, 4.6, .12, 0x4a525c); gq(Fl, [x + .1, y + 4.5, -p], [x + 1.4, y + 4.5, -p], [x + 1.4, y + 1.3, -p], [x + .1, y + 1.3, -p], [0, 0, 1], k % 2 ? 0xff8a1e : 0x2a7bff); gq(Fl, [x + .1, y + 3.0, -p + .01], [x + 1.4, y + 3.0, -p + .01], [x + 1.4, y + 2.4, -p + .01], [x + .1, y + 2.4, -p + .01], [0, 0, 1], 0xffffff); }
+  if (S.length) { const m = new THREE.Mesh(mergeGeometries(S, false), M.stat); m.castShadow = true; m.receiveShadow = true; g.add(m); }
+  if (Lt.length) { const l = new THREE.Mesh(mergeGeometries(Lt, false), M.light); g.add(l); }
+  for (const [G, mt, rc] of [[Ln, M.lane, true], [Fl, M.flag, false], [Nt, M.net, false], [Gw, M.glow, false]]) { const gm = gfin(G); if (gm) { const m = new THREE.Mesh(gm, mt); m.receiveShadow = rc; if (mt === M.glow) m.renderOrder = 2; g.add(m); } }
+  g.userData.own = true; return g;
+}
+
 function valleyBlks() { // solid parts of the valley end: end wall, gate wall + back wall of the valley station (the roof / signs are the station group)
   const p = VEP;
   addBlk({ x0: -50, x1: 50, p0: p + 110, prof: [[0, 16], [16, 16]], style: 'bld', v: 1, label: 'Haus' });
@@ -2041,12 +2227,15 @@ function valleyBlks() { // solid parts of the valley end: end wall, gate wall + 
 }
 function buildValleyEnd(p) {
   VEP = p; VEdone = true; valleyBlks();
-  const pc = p + 45, g = stationGroup({ xin: 22, dir: 1, w: 28, p0: p + 20, p1: p + 70, da: p + 30, db: p + 60, H: 9, label: 'TALSTATION  -  EINGANG', signW: 17, walls: false, open: 'p0' });
-  scene.add(g); decos.push({ p: pc, mesh: g });
+  const pc = p + 45, town = CITYP || WORLD;
   toW(36, pc); const V = new THREE.Vector3(_w.x, 0, _w.z); toW(36, pc - GL); const T = new THREE.Vector3(_w.x, 0, _w.z);
   V.y = terrainAt(V.x, V.z); T.y = terrainAt(T.x, T.z);
-  const lf = buildLift({ from: V, to: T, type: 'gondola', color: 0x2a7bff, scale: 1, groundY: terrainAt, towerSpan: 60, clearance: 8, spacing: 34, speed: 11, cableRadius: .05, parent: scene });
+  const lf = buildLift({ from: V, to: T, type: 'gondola', color: 0x2a7bff, scale: 1, groundY: terrainAt, towerSpan: 60, clearance: 8, spacing: 34, speed: 11, cableRadius: .05, parent: scene, noStation: true });
   LIFTS.push({ lf, pv: pc, pT: pc - GL, sd: 1, V, T, gond: true, main: true });
+  const e0 = lf.path[0], e1 = lf.path[lf.path.length - 1]; addWheel(lf.group, e0.x, e0.y, e0.z); addWheel(lf.group, e1.x, e1.y, e1.z); // bullwheels (spin while the lift animates)
+  const g = stationGroup({ xin: 22, w: 28, p0: p + 20, p1: p + 70, da: p + 30, db: p + 60, H: 9, label: 'TALSTATION', sub: town ? 'PULVERSTADT  -  GONDELBAHN  -  EINGANG' : 'GONDELBAHN  -  EINGANG', arrow: false, walls: false, open: 'p0', gates: true, town, wheel: { x: 36, p: pc, y: e0.y } });
+  scene.add(g); decos.push({ p: pc, mesh: g });
+  const f = funnelGroup(town); scene.add(f); decos.push({ p: p + 70, mesh: f });
 }
 function worldAhead(pp) {
   while (spawnedTo < pp + 300) {
@@ -2292,7 +2481,7 @@ function showParks() { // park selection = 3D mountain overview (see "3D mountai
 function startLevel(n) {
   ovHide(); lvl = n; selPark = n; cfg = PARKS[n]; CITYP = CITY = !!cfg.city; WORLD = !!cfg.world; VEPLAN = WORLD || CITYP ? Infinity : ENDP; rng = rndSeed(cfg.seed); TO = n * 173.7; TMODS.length = 0; VEdone = false; VEP = 0; if (WORLD) { buildWT(); for (const z of WZ) delete z.p0; WG = false; }
   for (const f of feats) disposeFeat(f); feats.length = 0;
-  for (const d of decos) dropDeco(d); decos.length = 0; for (const pl of POOLS) pl.clear(); midTo = -20; resetLifts();
+  for (const d of decos) dropDeco(d); decos.length = 0; for (const pl of POOLS) pl.clear(); midTo = -20; resetLifts(); STN.spin.length = 0;
   if (finishObj) { scene.remove(finishObj); finishObj = null; }
   if (isFinite(cfg.length)) finishObj = makeFinish(cfg.length);
   wpts = [{ p: -200, w: 13.5 }, { p: 60, w: 13.5 }]; snBase = NaN; finW = false; widthTo = 60; lipN = 0;
@@ -2604,6 +2793,14 @@ function entryBad(f) {
   const vp = Math.max(P.vp, 4), ang = Math.atan2(P.state === 'ground' ? P.vp * Math.sin(P.th) : P.vx, vp), tan = Math.atan(railDX(f, P.p));
   return Math.abs(ang - tan) > 0.5;
 }
+function railLand(f) { // will the airborne rider (ballistic) come down onto rail f before its end?
+  for (let t = 1 / 30; t < 1.5; t += 1 / 30) {
+    const q = P.p + P.vp * t, yy = P.y + P.vy * t - .5 * GRAV * t * t, s = baseY(q) + railH(f, q);
+    if (q > f.p0 + f.len - 0.6) return false;
+    if (yy <= s + 0.1) return true;
+  }
+  return false;
+}
 function badEntry(f) { P.y = groundH(P.x, P.p); crash(); P.lastRail = f; popup('Falscher Winkel', 'quer aufs ' + (f.label || 'Rail')); }
 /* ---------- Off-piste: slope forces, powder drag, trees ---------- */
 const _og = { gx: 0, gp: 0, pw: 0 };
@@ -2624,7 +2821,7 @@ function treeHit() {
     for (let i = lo; i < a.length && a[i].p < P.p + 9; i++) {
       const it = a[i], e = it.mtx.elements, dx = e[12] - wx, dz = e[14] - wz; if (dx > 4 || dx < -4 || dz > 4 || dz < -4) continue;
       const sc = Math.hypot(e[0], e[1], e[2]), V = TREEV[it.v], H = V.H * sc, hr = (py - e[13] - .3) / H; if (hr > 1) continue;
-      const r = V.R * sc * .27 * (1 - .8 * Math.max(0, hr)) + .28; if (dx * dx + dz * dz < r * r) return true;
+      const r = V.R * sc * .36 * (1 - .8 * Math.max(0, hr)) + .28; if (dx * dx + dz * dz < r * r) return true;
     }
   }
   return false;
@@ -2689,14 +2886,18 @@ function update(dt) {
       if (CITY && !fin && ng > oldY + .62) { wallHit(P.x, P.p, oldY); break; } // building / terrace face / ramp side straight ahead
       const expected = oldY + baseY(np) - baseY(P.p) + (og.pw > 0 || Math.abs(P.x - ox) > 0 ? sideLift(P.x, np, hw(np)) - sideLift(ox, P.p, hw(P.p)) : 0);
       const yb = oldY + P.lastGVy * dt - 0.5 * GRAV * dt * dt;
+      // lip crossing (robust against the frame phase): the launch speed is the speed of the surface at the lip edge itself, not the average of the frame that crosses it
+      const kfc = inPipe ? null : kickerAt(P.x, P.p), cross = !!kfc && P.p < kfc.p0 + kfc.s.Lr && np >= kfc.p0 + kfc.s.Lr;
+      const lipVy = cross ? P.vp * ((kProfile(kfc.s, kfc.s.Lr - 0.05) - kProfile(kfc.s, kfc.s.Lr - 0.5)) + (baseY(kfc.p0 + kfc.s.Lr - 0.05) - baseY(kfc.p0 + kfc.s.Lr - 0.5))) / 0.45 : 0;
       let railAhead = false; // a rail / box entry ahead (the ramp ends right at its start) is no lip to fly off
       for (const f of feats) if ((f.type === 'rail' || f.type === 'box') && f !== P.lastRail && np >= f.p0 - 0.45 && P.p <= f.p0 + 0.5 && Math.abs(P.x - f.x) < f.w / 2 + 0.35) { railAhead = true; break; }
-      if (!railAhead && !inPipe && (ng < expected - 0.4 || (P.lastGVy > 1.2 && ng < yb - 0.02 && (ng - oldY) / dt < P.lastGVy - 2.5))) { // left a lip / drop
+      if (!railAhead && !inPipe && ((cross && pop < 0 && lipVy > 0.5) || ng < expected - 0.4 || (P.lastGVy > 1.2 && ng < yb - 0.02 && (ng - oldY) / dt < P.lastGVy - 2.5))) { // left a lip / drop
+        if (cross) P.lastGVy = lipVy;
         P.state = 'air'; P.vy = P.lastGVy; P.p = np; P.y = oldY + P.lastGVy * dt; resetAir();
         const kf = kickerAt(P.x, P.p);
-        if (kf) { const tt = P.p - kf.p0; if (tt > kf.s.Lr - 1.5 && tt < kf.s.Lr + kf.s.T) { P.vy = kickVy(kf, P.lastGVy, P.vp, -1, false); SFX.pop(0.1, false); if (P.vp < kf.s.vmin) popup('Zu langsam', 'Mehr Tempo für diesen Kicker'); } }
+        if (kf) { const tt = P.p - kf.p0; if (tt > kf.s.Lr - 1.5 && tt < kf.s.Lr + kf.s.T) { const pf = pop > 0.3; P.vy = kickVy(kf, P.lastGVy, P.vp, pop, pf); if (pf) { P.perfect = true; popup('Perfekter Pop!'); } SFX.pop(pop >= 0 ? pop : 0.1, pf); if (P.vp < kf.s.vmin) popup('Zu langsam', 'Mehr Tempo für diesen Kicker'); } }
       } else {
-        P.p = np; P.y = ng; P.lastGVy = clamp((ng - oldY) / dt, -40, CITY ? 9 : 28); // town: a low kerb / planter step must not catapult the rider
+        P.p = np; P.y = ng; P.lastGVy = clamp((ng - oldY) / dt, -40, CITY ? 9 : 28); if (cross) P.lastGVy = lipVy; // town: a low kerb / planter step must not catapult the rider
         if (pop >= 0) {
           let boost = 4 + 5 * pop, kf = null;
           for (const f of feats) if (f.type === 'kicker' && Math.abs(P.x - f.x) <= f.w / 2 && P.p >= f.p0 && P.p <= f.p0 + f.len) {
@@ -2709,7 +2910,11 @@ function update(dt) {
           if (kf && P.p - kf.p0 < kf.s.Lr + kf.s.T) { // natural take-off: ramp slope x speed plus a modest pop (no aiming at the landing; speed decides the distance)
             P.vy = kickVy(kf, P.lastGVy, P.vp, pop, P.perfect);
           }
-          else P.vy = P.lastGVy + boost * (0.75 + P.vp / 55);
+          else {
+            P.vy = P.lastGVy + boost * (0.75 + P.vp / 55);
+            // ollie from the run-in ramp of a rail / box: the pop is limited (apex <= ~0.8 m above the take-off), so a short, high rail is not overflown
+            for (const f of feats) if ((f.type === 'rail' || f.type === 'box') && f !== P.lastRail && P.p >= f.p0 - f.rl - 0.6 && P.p <= f.p0 + f.len * 0.5 && Math.abs(P.x - railX(f, Math.max(P.p, f.p0))) < f.w / 2 + 0.5) { P.vy = Math.min(P.vy, Math.sqrt(2 * GRAV * 0.8)); break; }
+          }
           P.y += 0.05; P.extendT = 0.26; SFX.pop(pop, P.perfect);
         }
       }
@@ -2756,6 +2961,9 @@ function update(dt) {
           if (P.vy <= 0 && P.y <= surf + 0.2 && P.y >= surf - 1.5) {
             const ck = rotCheck(); if (ck.ok && entryBad(f)) badEntry(f); else if (ck.ok) { startGrind(f, ck); P.y = surf; } else { P.y = gh; crash(); }
             break;
+          } else if (P.y > surf + 0.2 && P.y <= surf + 3.5 && P.p <= f.p0 + f.len - 0.8 && !railLand(f)) {
+            // soft catch: above the rail (<= 3.5 m) but it would be overflown (short rail, ollie from the ramp): extra weight pulls the rider down onto it
+            P.vy -= GRAV * 1.8 * dt;
           } else if (P.y < surf - 0.1 && !(P.vy > 0 && P.p < f.p0 + 3.5)) { bounce(f, dx, half); break; } // body hits the side
         }
       }
@@ -2882,7 +3090,7 @@ function treeNear(p, wx, wz, wy, m) { // is a tree trunk / crown within m metres
     for (let i = lo; i < a.length && a[i].p < p + 7; i++) {
       const it = a[i], e = it.mtx.elements, dx = e[12] - wx, dz = e[14] - wz; if (dx > 6 || dx < -6 || dz > 6 || dz < -6) continue;
       const sc = Math.hypot(e[0], e[1], e[2]), V = TREEV[it.v], H = V.H * sc, hr = (wy - e[13] - .3) / H; if (hr > 1) continue;
-      const r = V.R * sc * .27 * (1 - .8 * Math.max(0, hr)) + .28 + m; if (dx * dx + dz * dz < r * r) return true;
+      const r = V.R * sc * .36 * (1 - .8 * Math.max(0, hr)) + .28 + m; if (dx * dx + dz * dz < r * r) return true;
     }
   }
   return false;
@@ -3145,7 +3353,7 @@ function buildLift(o) {
   const from = o.from, to = o.to, gnd = o.groundY || null;
   const dir = new THREE.Vector3().subVectors(to, from), Lh = Math.hypot(dir.x, dir.z) || 1;
   const fx = dir.x / Lh, fz = dir.z / Lh, yaw = Math.atan2(fx, fz), sx = fz, sz = -fx; // lift axis (fx,fz) and horizontal side axis (sx,sz)
-  const gap = 2.6 * S, r = gap / 2, hS = 4.8 * S, minH = (o.clearance || 6) * S, hang = (gondola ? 2.6 : 2.0) * S;
+  const gap = 2.6 * S, r = gap / 2, hS = 4.8 * S, minH = (o.clearance || 6) * S, hang = (gondola ? 3.4 : 2.0) * S;
   const steel = new THREE.Color(0x6c7480), dark = new THREE.Color(0x2a2e36), poleC = steel.clone().lerp(col, .45), light = new THREE.Color(0xdde4ec);
   const parts = [], addP = (g, c) => { parts.push(colored(g, c)); return g; };
   // key points of the cable: stations at the ends, towers in between (kept above the terrain, raised where a span would dip into it)
@@ -3177,7 +3385,7 @@ function buildLift(o) {
   }
   // stations
   const place = (g, x, y, z) => { g.rotateY(yaw); g.translate(x, y, z); return g; };
-  for (const p of [path[0], path[path.length - 1]]) {
+  if (!o.noStation) for (const p of [path[0], path[path.length - 1]]) {
     const gyS = p.y - hS;
     addP(place(new THREE.BoxGeometry(6.4 * S, 4.6 * S, 7.6 * S).translate(0, .8 * S, 0), p.x, gyS, p.z), light);
     addP(place(new THREE.BoxGeometry(7.4 * S, .55 * S, 8.6 * S).translate(0, 3.4 * S, 0), p.x, gyS, p.z), col);
@@ -3197,8 +3405,8 @@ function buildLift(o) {
   // cabins (origin = grip on the cable, hanging down)
   const cp = [], addC = (w, h, l, x, y, z, c) => { cp.push(colored(new THREE.BoxGeometry(w * S, h * S, l * S).translate(x * S, y * S, z * S), c)); };
   if (gondola) {
-    addC(.14, 1.15, .14, 0, -.57, 0, steel); addC(1.7, .22, 1.5, 0, -1.2, 0, dark); addC(1.6, 1.0, 1.4, 0, -1.8, 0, col);
-    addC(1.64, .5, 1.44, 0, -1.72, 0, new THREE.Color(0xaed4ec)); addC(1.6, .14, 1.4, 0, -2.4, 0, dark);
+    addC(.14, 1.05, .14, 0, -.52, 0, steel); addC(2.1, .22, 1.9, 0, -1.16, 0, dark); addC(2.0, 1.9, 1.8, 0, -2.2, 0, col); // cabin: 2.0 x 1.9 x 1.8 m body (a 1.75 m rider fits), floor 3.2 m below the grip
+    addC(2.04, .95, 1.84, 0, -1.95, 0, new THREE.Color(0xaed4ec)); addC(2.0, .14, 1.8, 0, -3.2, 0, dark);
   } else {
     addC(.12, 1.5, .12, 0, -.75, 0, steel); addC(1.9, .16, .85, 0, -1.55, .1, col); addC(1.9, .75, .12, 0, -1.2, -.3, col);
     addC(1.9, .09, .09, 0, -1.3, .55, steel); addC(.09, .09, .6, -.9, -1.3, .25, steel); addC(.09, .09, .6, .9, -1.3, .25, steel);
@@ -3716,7 +3924,7 @@ function resetLifts() {
   for (const L of LIFTS) L.lf.dispose(); LIFTS.length = 0; liftNext = 650 + Math.random() * 200; distMax = 0;
   document.body.classList.remove('inlift'); skier.visible = true; P.lift = null;
 }
-function liftsAnimate(dt) { for (const L of LIFTS) if (Math.abs(L.pv - P.p) < 560 || (P.lift && P.lift.L === L)) L.lf.animate(dt); } // only lifts near the player move
+function liftsAnimate(dt) { for (const w of STN.spin) w.rotation.y += dt * 3.4;  for (const L of LIFTS) if (Math.abs(L.pv - P.p) < 560 || (P.lift && P.lift.L === L)) L.lf.animate(dt); } // only lifts near the player move
 function sceneryRange(a, b) { // re-creates trees in [a, b] (the stretch behind the player was culled; used when a ride starts)
   for (let t = a; t < b; t += 2.2 + Math.random() * 2.6) for (const sd of [-1, 1]) {
     for (let k = 0; k < 2; k++) { const off = 3 + Math.random() * 10; if (Math.random() < forestD(off, t, sd) * .8) spawnTree(sd, off, t + Math.random() * 2, true, false); }
@@ -3810,7 +4018,7 @@ function startBoard(L) {
   P.state = 'lift'; P.park = false; P.vx = 0; P.vp = 0; P.th = 0; P.skid = 0; P.vy = 0; P.lastGVy = 0; P.spin = P.spinT = P.flip = P.flipT = 0; P.spinW = P.flipW = 0; P.cork = false; P.corkF = 0; P.cyOff = 0; P.tilt = 0; P.rail = null; P.rt = null; P.lastRail = null; P.curGrab = null; P.poseGrab = null; P.grabV = 0; P.absorb = 0; P.extendT = 0;
   if (L.main) { // rebuild the town along the line for the ride (it was culled behind us) + the top station
     for (const f of feats) disposeFeat(f); feats.length = 0; facTo = [VEP - GL - 60, VEP - GL - 60]; if (CITYP || WORLD) spawnFacade(VEP + 112); else sceneryRange(VEP - GL - 60, VEP - 20); valleyBlks();
-    const Tp = VEP + 45 - GL, tg = stationGroup({ xin: 22, dir: 1, w: 28, p0: Tp - 25, p1: Tp + 25, da: Tp - 6, db: Tp + 6, H: 9, label: 'BERGSTATION', walls: true, open: 'p1' });
+    const Tp = VEP + 45 - GL, e1 = L.lf.path[L.lf.path.length - 1], tg = stationGroup({ xin: 22, w: 28, xs: L.T.x - 36, p0: Tp - 25, p1: Tp + 25, da: Tp - 6, db: Tp + 6, H: 9, label: 'BERGSTATION', sub: 'GONDELBAHN', walls: true, open: 'p1', top: true, yl: Math.max(0, L.T.y - baseY(Tp)), wheel: { x: 36, p: Tp, y: e1.y } });
     scene.add(tg); decos.push({ p: Tp, mesh: tg }); _lkInit = false;
   } else sceneryRange(L.pT - 55, P.p - 40); // trees up the slope for the ride (already culled behind us)
   document.body.classList.add('inlift'); trailClear();
@@ -3873,7 +4081,7 @@ function liftVis(dt) {
 }
 
 // debug / test hook (used by the headless tests, harmless in the game)
-window.__pp = { GD, gdRide, gdSkip, gdCancel, startBoard, topRestart, WE, get VEP() { return VEP; }, get VEdone() { return VEdone; }, CAM, rig, armL, armR, legL, legR, GRABS, skier, P, feats, THREE, lanesViolations, addRail, RKINDS, pickSpec, railSetup, entryBad, boardLift, LU, liftProbe, get cfg() { return cfg; }, get ck() { return ck; }, groundH, baseY, gAt, hw, sideLift, toW, fromW, offPiste, treeHit, startLevel, update, visuals, stepFrame(dt) { update(dt); visuals(dt); for (const pl of POOLS) pl.flush(); renderer.render(scene, camera); }, treesNear, treesFar, treesMid, snow, updateSnow, SNX, SNC, SNR, SNS, KSIZES, makeKS, kProfile, railH, railX, railDH, crash, inp, scene, camera, renderer, LIFTS, get fin() { return fin; }, setRunning(v) { running = v; paused = false; }, get score() { return score; }, get CITY() { return CITY; }, get WORLD() { return WORLD; }, WA, WB, WZ, cityS, worldZoneName, worldZoneAt, blkH, addBlk, CSECS, wallHit, tabletop, terrace, shop, car, citySetup };
+window.__pp = { POOLS, doTrick, grabPress, grabRelease, railDown, railUp, jumpDown, jumpUp, skipRide, setPause, toggleMute, resetToCheckpoint, terrainAt, addKicker, kFlight, GD, gdRide, gdSkip, gdCancel, startBoard, topRestart, WE, get VEP() { return VEP; }, get VEdone() { return VEdone; }, CAM, rig, armL, armR, legL, legR, GRABS, skier, P, feats, THREE, lanesViolations, addRail, RKINDS, pickSpec, railSetup, entryBad, boardLift, LU, liftProbe, get cfg() { return cfg; }, get ck() { return ck; }, groundH, baseY, gAt, hw, sideLift, toW, fromW, offPiste, treeHit, startLevel, update, visuals, stepFrame(dt) { update(dt); visuals(dt); for (const pl of POOLS) pl.flush(); renderer.render(scene, camera); }, treesNear, treesFar, treesMid, snow, updateSnow, SNX, SNC, SNR, SNS, KSIZES, makeKS, kProfile, railH, railX, railDH, crash, inp, scene, camera, renderer, LIFTS, get fin() { return fin; }, setRunning(v) { running = v; paused = false; }, get score() { return score; }, get CITY() { return CITY; }, get WORLD() { return WORLD; }, WA, WB, WZ, cityS, worldZoneName, worldZoneAt, blkH, addBlk, CSECS, wallHit, tabletop, terrace, shop, car, citySetup };
 /* ---------- Loop ---------- */
 let last = performance.now();
 if (!QNAME[Q.setting]) Q.setting = 'auto';
